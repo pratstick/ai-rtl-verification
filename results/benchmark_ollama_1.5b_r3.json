@@ -1,0 +1,111 @@
+{
+  "backend": "ollama",
+  "model": "qwen2.5-coder:1.5b",
+  "simulator": "iverilog",
+  "max_retries": 3,
+  "metrics": {
+    "total_designs": 6,
+    "passed_designs": 2,
+    "pass_at_1": 0.0,
+    "pass_at_k": 0.3333333333333333,
+    "syntax_validity_rate": 0.3333333333333333,
+    "repair_success_rate": 0.3333333333333333,
+    "avg_iterations_to_success": 2.0,
+    "total_time_seconds": 283.89182806015015,
+    "avg_toggle_coverage": 7.15
+  },
+  "designs": [
+    {
+      "module": "alu",
+      "passed": true,
+      "iterations": 2,
+      "passed_first_try": false,
+      "final_stage": "PASSED",
+      "seconds": 34.04,
+      "toggle_coverage_percent": 0.0,
+      "stages": [
+        "GENERATION",
+        "PASSED"
+      ],
+      "last_error": ""
+    },
+    {
+      "module": "up_down_counter",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 50.49,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp08pss9c0\\tb.sv:53: terminal_count: got 0\nTime: 75000  Scope: tb_up_down_counter\n[TEST PASSED]"
+    },
+    {
+      "module": "sequence_detector_1011",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 45.4,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "GENERATION",
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmprabhnv7i\\tb.sv:55: Test FAILED: Did not detect 1011\nTime: 145000  Scope: tb_sequence_detector_1011\n[TEST PASSED]"
+    },
+    {
+      "module": "traffic_light_controller",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 66.71,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp7wr0vck1\\tb.sv:45: Pedestrian request should transition to YELLOW\nTime: 55000  Scope: tb_traffic_light_controller\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp7wr0vck1\\tb.sv:50: Emergency sensor should transition to YELLOW"
+    },
+    {
+      "module": "uart_tx",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 56.77,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "GENERATION",
+        "COMPILE",
+        "RUNTIME",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpz97naw7t\\tb.sv:57: Start bit not transmitted correctly\nTime: 125000  Scope: tb_uart_tx\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpz97naw7t\\tb.sv:67: Data bit not transmitted correctly"
+    },
+    {
+      "module": "sync_fifo",
+      "passed": true,
+      "iterations": 2,
+      "passed_first_try": false,
+      "final_stage": "PASSED",
+      "seconds": 30.48,
+      "toggle_coverage_percent": 14.3,
+      "stages": [
+        "GENERATION",
+        "PASSED"
+      ],
+      "last_error": ""
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+"""Builds the comparison report (Markdown + HTML) from results/comparison/runs/*.json."""
+
+from __future__ import annotations
+
+import html
+import json
+import statistics
+from pathlib import Path
+from typing import Dict, List, Optional
+
+
+def _pct(x: Optional[float]) -> str:
+    return "n/a" if x is None else f"{x * 100:.0f}%"
+
+
+def _num(x: Optional[float], fmt: str = "{:.1f}") -> str:
+    return "n/a" if x is None else fmt.format(x)
+
+
+def aggregate(run: Dict) -> Dict:
+    designs = run["designs"]
+    done = [d for d in designs if d["status"] in ("passed", "failed")]
+    pending = [d for d in designs if d["status"] == "pending"]
+    errors = [d for d in designs if d["status"] == "error"]
+    n = len(done)
+    passed = [d for d in done if d["status"] == "passed"]
+    agg: Dict = {"name": run["contender"], "label": run["label"], "provider": run["provider"],
+                 "model": run.get("model", ""), "deployment": run.get("deployment", {}),
+                 "hardware": run.get("hardware", {}), "run_at": run.get("run_at", ""),
+                 "max_retries": run.get("max_retries"), "n_total": len(designs), "n_done": n,
+                 "n_pending": len(pending), "n_error": len(errors), "n_passed": len(passed)}
+    if n == 0:
+        return agg
+    agg["pass_at_1"] = sum(1 for d in passed if d["iterations"] == 1) / n
+    agg["pass_at_k"] = len(passed) / n
+    agg["svr"] = sum(1 for d in done if d["first_attempt_stage"] in ("RUNTIME", "PASSED")) / n
+    first_fail = [d for d in done if not (d["status"] == "passed" and d["iterations"] == 1)]
+    agg["repair_rate"] = (sum(1 for d in first_fail if d["status"] == "passed") / len(first_fail)) if first_fail else None
+    agg["avg_iters"] = statistics.mean(d["iterations"] for d in passed) if passed else None
+
+    # Bug detection: killed mutants / all valid mutants across completed designs.
+    # A design whose testbench never passed contributes 0 kills.
+    total_mut = sum(d.get("mutants_total", 0) for d in done)
+    killed = sum((d.get("mutation") or {}).get("killed", 0) for d in done)
+    agg["bug_detection"] = (killed / total_mut) if total_mut else None
+    agg["killed"], agg["mutants"] = killed, total_mut
+    # Strength of the testbenches that did pass.
+    valid_p = sum((d.get("mutation") or {}).get("valid_mutants", 0) for d in passed)
+    killed_p = sum((d.get("mutation") or {}).get("killed", 0) for d in passed)
+    agg["mutation_score_passed"] = (killed_p / valid_p) if valid_p else None
+    agg["vacuous"] = sum(1 for d in passed if d.get("mutation") and d["mutation"]["killed"] == 0)
+
+    lat = [c["latency_s"] for d in done for c in d.get("calls", []) if c.get("latency_s") is not None]
+    ncalls = sum(len(d.get("calls", [])) for d in done)
+    agg["latency_measured"] = bool(lat) and len(lat) == ncalls
+    agg["median_call_latency"] = statistics.median(lat) if lat else None
+    per_design = [d["gen_latency_total_s"] for d in done if d.get("gen_latency_total_s") is not None]
+    agg["mean_design_gen_time"] = statistics.mean(per_design) if per_design else None
+    agg["calls"] = ncalls
+    agg["out_tokens"] = sum(c.get("output_tokens", 0) for d in done for c in d.get("calls", []))
+    agg["in_tokens"] = sum(c.get("input_tokens", 0) for d in done for c in d.get("calls", []))
+    return agg
+
+
+def load_runs(out_root: Path) -> List[Dict]:
+    runs = []
+    for f in sorted((out_root / "runs").glob("*.json")):
+        runs.append(json.loads(f.read_text(encoding="utf-8")))
+    return runs
+
+
+METHOD_TEXT = """\
+**Setup.** Every contender receives the same RTL file, the same system prompt and
+generation prompt (src/generator/prompts.py), and the same simulator feedback.
+Generated code is extracted, compiled and simulated with Icarus Verilog
+(-g2012). On failure, the compiler or simulator message goes back to the model
+for repair, up to the same retry budget for all contenders. Cloud chatbots are
+therefore given the project's own feedback loop; this measures model quality,
+not the loop.
+
+**Metrics.**
+- *Pass@1*: share of designs whose first testbench compiled, ran and reported a pass.
+- *Pass@k*: share that passed within the retry budget.
+- *Syntax validity (SVR)*: share whose first attempt compiled.
+- *Repair rate*: of designs that failed the first attempt, the share fixed by feedback.
+- *Bug detection*: mutation score. Each design has a fixed set of single-site bugs
+  (operator swaps, inverted conditions, stuck constants). Only bugs that a
+  random differential simulation proves change the outputs are kept. A
+  testbench "catches" a bug if it fails on the buggy design. Designs whose
+  testbench never passed count as catching nothing. This exposes testbenches
+  that print PASS without checking anything.
+- *Latency*: wall-clock time of each model call, measured on the machine that ran it.
+"""
+
+
+def build_markdown(aggs: List[Dict]) -> str:
+    L: List[str] = []
+    L.append("# Baseline comparison: local LLM pipeline vs. cloud chatbots\n")
+    L.append("Generated by `scripts/run_comparison.py`. Every number below is measured by the "
+             "script unless marked *pending* (not yet run) or *n/a* (not applicable).\n")
+    L.append("## Method\n")
+    L.append(METHOD_TEXT)
+
+    L.append("## Results\n")
+    L.append("| Contender | Designs run | Pass@1 | Pass@k | SVR | Repair rate | Avg iterations | Bug detection | Median call latency |")
+    L.append("|---|---|---|---|---|---|---|---|---|")
+    for a in aggs:
+        if a["n_done"] == 0:
+            why = "pending" if a["n_pending"] else ("error" if a["n_error"] else "pending")
+            L.append(f"| {a['label']} | 0/{a['n_total']} | {why} | {why} | {why} | {why} | {why} | {why} | {why} |")
+            continue
+        lat = _num(a["median_call_latency"], "{:.1f} s") if a["median_call_latency"] is not None else "not recorded"
+        if a["provider"] in ("mock", "files"):
+            lat = "n/a (no model)"
+        bug = f"{_pct(a['bug_detection'])} ({a['killed']}/{a['mutants']})"
+        L.append(f"| {a['label']} | {a['n_done']}/{a['n_total']} | {_pct(a['pass_at_1'])} | {_pct(a['pass_at_k'])} | "
+                 f"{_pct(a['svr'])} | {_pct(a['repair_rate'])} | {_num(a['avg_iters'], '{:.2f}')} | {bug} | {lat} |")
+    L.append("")
+
+    L.append("## Privacy, offline use and cost\n")
+    L.append("| Contender | Works offline | RTL leaves your machine | Cost | Ran on |")
+    L.append("|---|---|---|---|---|")
+    for a in aggs:
+        dep = a["deployment"]
+        hw = a["hardware"]
+        ran = hw.get("gpu") or hw.get("cpu") or hw.get("note", "")
+        L.append(f"| {a['label']} | {'Yes' if dep.get('runs_offline') else 'No'} | "
+                 f"{'Yes' if dep.get('code_leaves_machine') else 'No'} | {dep.get('cost', '')} | {ran} |")
+    L.append("")
+
+    notes = []
+    for a in aggs:
+        if a.get("vacuous"):
+            notes.append(f"- {a['label']}: {a['vacuous']} passing testbench(es) caught no bugs at all "
+                         "(they pass, but check nothing useful).")
+        if a["n_done"] and not a.get("latency_measured"):
+            notes.append(f"- {a['label']}: latency was not recorded for every call "
+                         "(manual paste without a `latency_s:` line).")
+        if a["provider"] == "mock":
+            notes.append(f"- {a['label']}: rule-based templates written for these exact benchmarks; "
+                         "it is a reference point, not an AI model, and would not generalise to new RTL.")
+        if a["provider"] == "files":
+            notes.append(f"- {a['label']}: golden-model testbenches written for this study (not by the pipeline). "
+                         "They show the bug-detection score a careful engineer reaches and confirm every counted bug is catchable.")
+        if a["n_error"]:
+            notes.append(f"- {a['label']}: {a['n_error']} design(s) could not be run (backend error: missing API key, PyTorch/model not installed, or Ollama not running).")
+    if notes:
+        L.append("## Notes\n")
+        L.extend(notes)
+        L.append("")
+
+    L.append("## Per-design detail\n")
+    return "\n".join(L)
+
+
+def per_design_markdown(runs: List[Dict]) -> str:
+    L = ["| Contender | Design | Status | Iterations | Bugs caught | Generation time |", "|---|---|---|---|---|---|"]
+    for r in runs:
+        for d in r["designs"]:
+            m = d.get("mutation")
+            bugs = f"{m['killed']}/{m['valid_mutants']}" if m else (f"0/{d.get('mutants_total', 0)}" if d["status"] == "failed" else "n/a")
+            t = _num(d.get("gen_latency_total_s"), "{:.1f} s")
+            L.append(f"| {r['label']} | {d['design']} | {d['status']} | {d['iterations']} | {bugs} | {t} |")
+    return "\n".join(L) + "\n"
+
+
+def build_html(md_aggs: List[Dict], runs: List[Dict]) -> str:
+    def row(cells, tag="td"):
+        return "<tr>" + "".join(f"<{tag}>{html.escape(str(c))}</{tag}>" for c in cells) + "</tr>"
+
+    res_rows = []
+    for a in md_aggs:
+        if a["n_done"] == 0:
+            res_rows.append(row([a["label"], f"0/{a['n_total']}"] + ["pending"] * 7))
+            continue
+        lat = f"{a['median_call_latency']:.1f} s" if a["median_call_latency"] is not None else "not recorded"
+        if a["provider"] in ("mock", "files"):
+            lat = "n/a (no model)"
+        res_rows.append(row([a["label"], f"{a['n_done']}/{a['n_total']}", _pct(a["pass_at_1"]), _pct(a["pass_at_k"]),
+                             _pct(a["svr"]), _pct(a["repair_rate"]), _num(a["avg_iters"], "{:.2f}"),
+                             f"{_pct(a['bug_detection'])} ({a['killed']}/{a['mutants']})", lat]))
+    dep_rows = []
+    for a in md_aggs:
+        dep, hw = a["deployment"], a["hardware"]
+        dep_rows.append(row([a["label"], "Yes" if dep.get("runs_offline") else "No",
+                             "Yes" if dep.get("code_leaves_machine") else "No", dep.get("cost", ""),
+                             hw.get("gpu") or hw.get("cpu") or hw.get("note", "")]))
+    det_rows = []
+    for r in runs:
+        for d in r["designs"]:
+            m = d.get("mutation")
+            bugs = f"{m['killed']}/{m['valid_mutants']}" if m else (f"0/{d.get('mutants_total', 0)}" if d["status"] == "failed" else "n/a")
+            det_rows.append(row([r["label"], d["design"], d["status"], d["iterations"], bugs,
+                                 _num(d.get("gen_latency_total_s"), "{:.1f} s")]))
+    method_html = "".join(f"<p>{html.escape(p)}</p>" for p in METHOD_TEXT.replace("**", "").replace("*", "").split("\n\n"))
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baseline comparison</title>
+<style>
+:root{{--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--bg:#ffffff;--head:#f6f8fa}}
+@media (prefers-color-scheme:dark){{:root{{--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--bg:#0d1117;--head:#151b23}}}}
+body{{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}}
+main{{max-width:1040px;margin:0 auto;padding:32px 16px 64px}}
+h1{{font-size:24px;margin:0 0 4px}} h2{{font-size:18px;margin:32px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}}
+p,li{{color:var(--fg)}} .muted{{color:var(--muted)}}
+.wrap{{overflow-x:auto}} table{{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}}
+th,td{{border:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}} th{{background:var(--head);font-weight:600}}
+td:first-child{{white-space:normal;min-width:200px}}
+</style></head><body><main>
+<h1>Baseline comparison: local LLM pipeline vs. cloud chatbots</h1>
+<p class="muted">Every number is measured by scripts/run_comparison.py unless marked pending or n/a.</p>
+<h2>Results</h2><div class="wrap"><table>
+{row(["Contender","Designs run","Pass@1","Pass@k","SVR","Repair rate","Avg iterations","Bug detection","Median call latency"],"th")}
+{''.join(res_rows)}</table></div>
+<h2>Privacy, offline use and cost</h2><div class="wrap"><table>
+{row(["Contender","Works offline","RTL leaves your machine","Cost","Ran on"],"th")}
+{''.join(dep_rows)}</table></div>
+<h2>Method</h2>{method_html}
+<h2>Per-design detail</h2><div class="wrap"><table>
+{row(["Contender","Design","Status","Iterations","Bugs caught","Generation time"],"th")}
+{''.join(det_rows)}</table></div>
+</main></body></html>"""
+
+
+def write_reports(out_root: Path) -> Path:
+    runs = load_runs(out_root)
+    aggs = [aggregate(r) for r in runs]
+    # Order: local first, then cloud API, then manual, each by Pass@k.
+    order = {"hf": 0, "ollama": 0, "mock": 2, "openai": 1, "anthropic": 1, "gemini": 1, "compat": 1, "manual": 1, "files": 3}
+    pairs = sorted(zip(aggs, runs), key=lambda p: (order.get(p[0]["provider"], 3), -(p[0].get("pass_at_k") or -1)))
+    aggs, runs = [p[0] for p in pairs], [p[1] for p in pairs]
+    md = build_markdown(aggs) + per_design_markdown(runs)
+    md_path = out_root / "COMPARISON_REPORT.md"
+    md_path.write_text(md, encoding="utf-8")
+    (out_root / "comparison_report.html").write_text(build_html(aggs, runs), encoding="utf-8")
+    (out_root / "summary.json").write_text(json.dumps(aggs, indent=2), encoding="utf-8")
+    return md_path

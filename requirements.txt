@@ -1,0 +1,18 @@
+# Core dependencies
+torch>=2.0.0
+transformers>=4.40.0
+accelerate>=0.28.0
+peft>=0.10.0
+bitsandbytes>=0.43.0
+trl>=0.8.0
+datasets>=2.18.0
+
+# Parsing, CLI & Utilities
+pyyaml>=6.0
+rich>=13.7.0
+click>=8.1.0
+tqdm>=4.66.0
+
+# Testing & Quality
+pytest>=8.0.0
+pytest-mock>=3.12.0

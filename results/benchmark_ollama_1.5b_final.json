@@ -1,0 +1,119 @@
+{
+  "backend": "ollama",
+  "model": "qwen2.5-coder:1.5b",
+  "simulator": "iverilog",
+  "max_retries": 3,
+  "metrics": {
+    "total_designs": 6,
+    "passed_designs": 1,
+    "pass_at_1": 0.0,
+    "pass_at_k": 0.16666666666666666,
+    "syntax_validity_rate": 0.3333333333333333,
+    "repair_success_rate": 0.16666666666666666,
+    "avg_iterations_to_success": 2.0,
+    "total_time_seconds": 330.4033544063568,
+    "avg_toggle_coverage": 75.0
+  },
+  "designs": [
+    {
+      "module": "alu",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 78.44,
+      "toggle_coverage_percent": null,
+      "checks_in_final_tb": 8,
+      "stages": [
+        "GENERATION",
+        "GENERATION",
+        "RUNTIME",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpwg31suu8\\tb.sv:47: Subtraction failed: expected 'h00, got 0xff\nTime: 20000  Scope: tb_alu\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpwg31suu8\\tb.sv:75: NOT failed: expected 'h00, got 0xfe"
+    },
+    {
+      "module": "up_down_counter",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 49.43,
+      "toggle_coverage_percent": null,
+      "checks_in_final_tb": 4,
+      "stages": [
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpfyg2l6_b\\tb.sv:61: terminal_count: got 0\nTime: 105000  Scope: tb_up_down_counter\n[TEST PASSED]"
+    },
+    {
+      "module": "sequence_detector_1011",
+      "passed": true,
+      "iterations": 2,
+      "passed_first_try": false,
+      "final_stage": "PASSED",
+      "seconds": 26.66,
+      "toggle_coverage_percent": 75.0,
+      "checks_in_final_tb": 1,
+      "stages": [
+        "GENERATION",
+        "PASSED"
+      ],
+      "last_error": ""
+    },
+    {
+      "module": "traffic_light_controller",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 67.18,
+      "toggle_coverage_percent": null,
+      "checks_in_final_tb": 12,
+      "stages": [
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpevwt3xhf\\tb.sv:45: Pedestrian request should transition to YELLOW\nTime: 55000  Scope: tb_traffic_light_controller\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpevwt3xhf\\tb.sv:50: Emergency sensor should transition to YELLOW"
+    },
+    {
+      "module": "uart_tx",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "COMPILE",
+      "seconds": 50.32,
+      "toggle_coverage_percent": null,
+      "checks_in_final_tb": 3,
+      "stages": [
+        "GENERATION",
+        "GENERATION",
+        "COMPILE",
+        "COMPILE"
+      ],
+      "last_error": "tb.sv:46: syntax error\ntb.sv:46: Syntax in assignment statement l-value."
+    },
+    {
+      "module": "sync_fifo",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 58.38,
+      "toggle_coverage_percent": null,
+      "checks_in_final_tb": 3,
+      "stages": [
+        "GENERATION",
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpiz2qx6is\\tb.sv:57: Read data does not match written data\nTime: 55000  Scope: tb_sync_fifo\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpiz2qx6is\\tb.sv:66: FIFO is not empty or full after writing and reading"
+    }
+  ]
+}

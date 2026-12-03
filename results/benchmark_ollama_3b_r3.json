@@ -1,0 +1,113 @@
+{
+  "backend": "ollama",
+  "model": "qwen2.5-coder:3b",
+  "simulator": "iverilog",
+  "max_retries": 3,
+  "metrics": {
+    "total_designs": 6,
+    "passed_designs": 1,
+    "pass_at_1": 0.0,
+    "pass_at_k": 0.16666666666666666,
+    "syntax_validity_rate": 0.3333333333333333,
+    "repair_success_rate": 0.16666666666666666,
+    "avg_iterations_to_success": 2.0,
+    "total_time_seconds": 382.7413523197174,
+    "avg_toggle_coverage": 17.1
+  },
+  "designs": [
+    {
+      "module": "alu",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 82.45,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp5vr9730n\\tb.sv:41: ADD: got 254\nTime: 20000  Scope: tb_alu\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp5vr9730n\\tb.sv:47: SUB: got 0"
+    },
+    {
+      "module": "up_down_counter",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 53.9,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "GENERATION",
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpahjt_v6z\\tb.sv:36: Count did not reach 255\nTime: 35000  Scope: tb_up_down_counter\n[TEST PASSED]"
+    },
+    {
+      "module": "sequence_detector_1011",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 61.92,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "GENERATION",
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpsgqurudv\\tb.sv:43: seq_detected did not detect 1011\nTime: 175000  Scope: tb_sequence_detector_1011\n[TEST PASSED]"
+    },
+    {
+      "module": "traffic_light_controller",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 72.17,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpw79buzzs\\tb.sv:46: Red Timer: got 2\nTime: 85000  Scope: tb_traffic_light_controller\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpw79buzzs\\tb.sv:48: Green Timer: got 3"
+    },
+    {
+      "module": "uart_tx",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 69.53,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "GENERATION",
+        "RUNTIME",
+        "GENERATION",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmphygulp4p\\tb.sv:52: [TEST FAILED]: tx_done not asserted\nTime: 95000  Scope: tb_uart_tx\n[TEST PASSED]"
+    },
+    {
+      "module": "sync_fifo",
+      "passed": true,
+      "iterations": 2,
+      "passed_first_try": false,
+      "final_stage": "PASSED",
+      "seconds": 42.76,
+      "toggle_coverage_percent": 17.1,
+      "stages": [
+        "GENERATION",
+        "PASSED"
+      ],
+      "last_error": ""
+    }
+  ]
+}

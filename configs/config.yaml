@@ -1,0 +1,28 @@
+# Main Project Configuration
+project_name: "ai_rtl_verification"
+version: "1.0.0"
+
+simulator:
+  default_sim: "iverilog"       # "iverilog" or "verilator"
+  iverilog_bin: "iverilog"
+  vvp_bin: "vvp"
+  verilator_bin: "verilator"
+  msys64_path: "C:\\msys64"
+  timeout_seconds: 15
+  standard: "2012"              # SystemVerilog-2012
+
+feedback_loop:
+  max_retries: 3
+  temperature: 0.2
+  top_p: 0.95
+  max_new_tokens: 1024
+  repetition_penalty: 1.15
+  stop_tokens: ["<|endoftext|>", "```\n\n"]
+
+prioritization:
+  weights:
+    fsm: 3.0
+    reset: 2.5
+    counter: 2.0
+    handshake: 2.5
+    boundary: 1.5

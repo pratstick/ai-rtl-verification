@@ -1,0 +1,109 @@
+{
+  "backend": "ollama",
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "simulator": "iverilog",
+  "max_retries": 3,
+  "metrics": {
+    "total_designs": 6,
+    "passed_designs": 0,
+    "pass_at_1": 0.0,
+    "pass_at_k": 0.0,
+    "syntax_validity_rate": 0.0,
+    "repair_success_rate": 0.0,
+    "avg_iterations_to_success": 0.0,
+    "total_time_seconds": 315.460675239563,
+    "avg_toggle_coverage": null
+  },
+  "designs": [
+    {
+      "module": "alu",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "COMPILE",
+      "seconds": 45.64,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "GENERATION",
+        "COMPILE",
+        "COMPILE",
+        "COMPILE"
+      ]
+    },
+    {
+      "module": "up_down_counter",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "COMPILE",
+      "seconds": 53.45,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "GENERATION",
+        "COMPILE",
+        "COMPILE",
+        "COMPILE"
+      ]
+    },
+    {
+      "module": "sequence_detector_1011",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 63.51,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "GENERATION",
+        "GENERATION",
+        "GENERATION",
+        "RUNTIME"
+      ]
+    },
+    {
+      "module": "traffic_light_controller",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "COMPILE",
+      "seconds": 53.78,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "COMPILE",
+        "COMPILE",
+        "COMPILE",
+        "COMPILE"
+      ]
+    },
+    {
+      "module": "uart_tx",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "COMPILE",
+      "seconds": 45.88,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "GENERATION",
+        "COMPILE",
+        "COMPILE",
+        "COMPILE"
+      ]
+    },
+    {
+      "module": "sync_fifo",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "COMPILE",
+      "seconds": 53.19,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "GENERATION",
+        "GENERATION",
+        "COMPILE",
+        "COMPILE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+# Open-Source Model Configuration
+models:
+  # Pretrained Verilog Models
+  verigen_2b:
+    model_id: "shailja/fine-tuned-codegen-2B-Verilog"
+    description: "VeriGen 2B: CodeGen fine-tuned specifically on Verilog GitHub & textbook corpus"
+    context_length: 2048
+    recommended_quantization: "4bit"
+    vram_required_gb: 2.5
+
+  codev_7b:
+    model_id: "IPRC-DIP/CodeV-R1-7B"
+    description: "CodeV-R1 7B: Verilog model trained with RLVR and automated testbench verification"
+    context_length: 4096
+    recommended_quantization: "4bit"
+    vram_required_gb: 5.5
+
+  vericoder:
+    model_id: "LLM4Code/VeriCoder_Qwen14B"
+    description: "VeriCoder: Functionally validated RTL and verification model"
+    context_length: 4096
+    recommended_quantization: "4bit"
+    vram_required_gb: 9.0
+
+  # General SOTA Code Baseline
+  qwen_coder_1.5b:
+    model_id: "Qwen/Qwen2.5-Coder-1.5B-Instruct"
+    description: "Qwen2.5-Coder-1.5B-Instruct: Fast, lightweight code model with strong SV/SVA syntax"
+    context_length: 4096
+    recommended_quantization: "4bit"
+    vram_required_gb: 1.8
+
+default_model: "qwen_coder_1.5b"
+quantization: "4bit" # "none", "8bit", "4bit"
+device_map: "auto"
+dtype: "float16"

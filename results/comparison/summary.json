@@ -1,0 +1,141 @@
+[
+  {
+    "name": "chatgpt-web",
+    "label": "ChatGPT (chatgpt.com, pasted manually)",
+    "provider": "manual",
+    "model": "",
+    "deployment": {
+      "runs_offline": false,
+      "code_leaves_machine": true,
+      "cost": "Free tier / subscription"
+    },
+    "hardware": {
+      "note": "provider's servers"
+    },
+    "run_at": "2026-12-03T07:53:29+00:00",
+    "max_retries": 3,
+    "n_total": 6,
+    "n_done": 0,
+    "n_pending": 6,
+    "n_error": 0,
+    "n_passed": 0
+  },
+  {
+    "name": "claude-web",
+    "label": "Claude (claude.ai, pasted manually)",
+    "provider": "manual",
+    "model": "",
+    "deployment": {
+      "runs_offline": false,
+      "code_leaves_machine": true,
+      "cost": "Free tier / subscription"
+    },
+    "hardware": {
+      "note": "provider's servers"
+    },
+    "run_at": "2026-12-03T07:53:29+00:00",
+    "max_retries": 3,
+    "n_total": 6,
+    "n_done": 0,
+    "n_pending": 6,
+    "n_error": 0,
+    "n_passed": 0
+  },
+  {
+    "name": "gemini-web",
+    "label": "Gemini (gemini.google.com, pasted manually)",
+    "provider": "manual",
+    "model": "",
+    "deployment": {
+      "runs_offline": false,
+      "code_leaves_machine": true,
+      "cost": "Free tier / subscription"
+    },
+    "hardware": {
+      "note": "provider's servers"
+    },
+    "run_at": "2026-12-03T07:53:29+00:00",
+    "max_retries": 3,
+    "n_total": 6,
+    "n_done": 0,
+    "n_pending": 6,
+    "n_error": 0,
+    "n_passed": 0
+  },
+  {
+    "name": "template-mock",
+    "label": "Rule-based template generator (no LLM, reference)",
+    "provider": "mock",
+    "model": "",
+    "deployment": {
+      "runs_offline": true,
+      "code_leaves_machine": false,
+      "cost": "Free"
+    },
+    "hardware": {
+      "os": "Linux 6.18.44-fc-v1157",
+      "python": "3.13.18",
+      "cpu": "x86_64"
+    },
+    "run_at": "2026-12-03T07:53:27+00:00",
+    "max_retries": 3,
+    "n_total": 6,
+    "n_done": 6,
+    "n_pending": 0,
+    "n_error": 0,
+    "n_passed": 6,
+    "pass_at_1": 0.0,
+    "pass_at_k": 1.0,
+    "svr": 0.0,
+    "repair_rate": 1.0,
+    "avg_iters": 2,
+    "bug_detection": 0.18333333333333332,
+    "killed": 11,
+    "mutants": 60,
+    "mutation_score_passed": 0.18333333333333332,
+    "vacuous": 3,
+    "latency_measured": true,
+    "median_call_latency": 0.00042682049996756177,
+    "mean_design_gen_time": 0.0011666666666666668,
+    "calls": 12,
+    "out_tokens": 0,
+    "in_tokens": 0
+  },
+  {
+    "name": "reference-tb",
+    "label": "Hand-written reference testbenches (upper bound)",
+    "provider": "files",
+    "model": "",
+    "deployment": {
+      "runs_offline": true,
+      "code_leaves_machine": false,
+      "cost": "Engineer time"
+    },
+    "hardware": {
+      "note": "n/a (pre-written)"
+    },
+    "run_at": "2026-12-03T07:53:29+00:00",
+    "max_retries": 3,
+    "n_total": 6,
+    "n_done": 6,
+    "n_pending": 0,
+    "n_error": 0,
+    "n_passed": 6,
+    "pass_at_1": 1.0,
+    "pass_at_k": 1.0,
+    "svr": 1.0,
+    "repair_rate": null,
+    "avg_iters": 1,
+    "bug_detection": 1.0,
+    "killed": 60,
+    "mutants": 60,
+    "mutation_score_passed": 1.0,
+    "vacuous": 0,
+    "latency_measured": true,
+    "median_call_latency": 0.00012920249997705469,
+    "mean_design_gen_time": 0.0,
+    "calls": 6,
+    "out_tokens": 0,
+    "in_tokens": 0
+  }
+]

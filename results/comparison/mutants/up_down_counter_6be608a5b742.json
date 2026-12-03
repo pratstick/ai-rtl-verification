@@ -1,0 +1,58 @@
+[
+  {
+    "mutant_id": "ADD->SUB@L22c31",
+    "rule": "ADD->SUB",
+    "line_no": 22,
+    "original_line": "count <= count + 1'b1;",
+    "mutated_line": "count <= count - 1'b1;",
+    "code": "// Parameterized Up/Down Counter with Synchronous Load, Enable, and Terminal Count\nmodule up_down_counter #(\n    parameter WIDTH = 8\n)(\n    input  wire             clk,\n    input  wire             rst_n,\n    input  wire             enable,\n    input  wire             up_down, // 1: Count Up, 0: Count Down\n    input  wire             load,\n    input  wire [WIDTH-1:0] load_data,\n    output reg  [WIDTH-1:0] count,\n    output wire             terminal_count\n);\n\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            count <= {WIDTH{1'b0}};\n        end else if (load) begin\n            count <= load_data;\n        end else if (enable) begin\n            if (up_down)\n                count <= count - 1'b1;\n            else\n                count <= count - 1'b1;\n        end\n    end\n\n    // Terminal count flag: max value when counting up, 0 when counting down\n    assign terminal_count = enable && (\n        (up_down && (count == {WIDTH{1'b1}})) ||\n        (!up_down && (count == {WIDTH{1'b0}}))\n    );\n\nendmodule\n"
+  },
+  {
+    "mutant_id": "BIT0->1@L17c28",
+    "rule": "BIT0->1",
+    "line_no": 17,
+    "original_line": "count <= {WIDTH{1'b0}};",
+    "mutated_line": "count <= {WIDTH{1'b1}};",
+    "code": "// Parameterized Up/Down Counter with Synchronous Load, Enable, and Terminal Count\nmodule up_down_counter #(\n    parameter WIDTH = 8\n)(\n    input  wire             clk,\n    input  wire             rst_n,\n    input  wire             enable,\n    input  wire             up_down, // 1: Count Up, 0: Count Down\n    input  wire             load,\n    input  wire [WIDTH-1:0] load_data,\n    output reg  [WIDTH-1:0] count,\n    output wire             terminal_count\n);\n\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            count <= {WIDTH{1'b1}};\n        end else if (load) begin\n            count <= load_data;\n        end else if (enable) begin\n            if (up_down)\n                count <= count + 1'b1;\n            else\n                count <= count - 1'b1;\n        end\n    end\n\n    // Terminal count flag: max value when counting up, 0 when counting down\n    assign terminal_count = enable && (\n        (up_down && (count == {WIDTH{1'b1}})) ||\n        (!up_down && (count == {WIDTH{1'b0}}))\n    );\n\nendmodule\n"
+  },
+  {
+    "mutant_id": "BIT1->0@L22c33",
+    "rule": "BIT1->0",
+    "line_no": 22,
+    "original_line": "count <= count + 1'b1;",
+    "mutated_line": "count <= count + 1'b0;",
+    "code": "// Parameterized Up/Down Counter with Synchronous Load, Enable, and Terminal Count\nmodule up_down_counter #(\n    parameter WIDTH = 8\n)(\n    input  wire             clk,\n    input  wire             rst_n,\n    input  wire             enable,\n    input  wire             up_down, // 1: Count Up, 0: Count Down\n    input  wire             load,\n    input  wire [WIDTH-1:0] load_data,\n    output reg  [WIDTH-1:0] count,\n    output wire             terminal_count\n);\n\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            count <= {WIDTH{1'b0}};\n        end else if (load) begin\n            count <= load_data;\n        end else if (enable) begin\n            if (up_down)\n                count <= count + 1'b0;\n            else\n                count <= count - 1'b1;\n        end\n    end\n\n    // Terminal count flag: max value when counting up, 0 when counting down\n    assign terminal_count = enable && (\n        (up_down && (count == {WIDTH{1'b1}})) ||\n        (!up_down && (count == {WIDTH{1'b0}}))\n    );\n\nendmodule\n"
+  },
+  {
+    "mutant_id": "LAND->LOR@L29c35",
+    "rule": "LAND->LOR",
+    "line_no": 29,
+    "original_line": "assign terminal_count = enable && (",
+    "mutated_line": "assign terminal_count = enable || (",
+    "code": "// Parameterized Up/Down Counter with Synchronous Load, Enable, and Terminal Count\nmodule up_down_counter #(\n    parameter WIDTH = 8\n)(\n    input  wire             clk,\n    input  wire             rst_n,\n    input  wire             enable,\n    input  wire             up_down, // 1: Count Up, 0: Count Down\n    input  wire             load,\n    input  wire [WIDTH-1:0] load_data,\n    output reg  [WIDTH-1:0] count,\n    output wire             terminal_count\n);\n\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            count <= {WIDTH{1'b0}};\n        end else if (load) begin\n            count <= load_data;\n        end else if (enable) begin\n            if (up_down)\n                count <= count + 1'b1;\n            else\n                count <= count - 1'b1;\n        end\n    end\n\n    // Terminal count flag: max value when counting up, 0 when counting down\n    assign terminal_count = enable || (\n        (up_down && (count == {WIDTH{1'b1}})) ||\n        (!up_down && (count == {WIDTH{1'b0}}))\n    );\n\nendmodule\n"
+  },
+  {
+    "mutant_id": "NOT-DROP@L16c12",
+    "rule": "NOT-DROP",
+    "line_no": 16,
+    "original_line": "if (!rst_n) begin",
+    "mutated_line": "if (rst_n) begin",
+    "code": "// Parameterized Up/Down Counter with Synchronous Load, Enable, and Terminal Count\nmodule up_down_counter #(\n    parameter WIDTH = 8\n)(\n    input  wire             clk,\n    input  wire             rst_n,\n    input  wire             enable,\n    input  wire             up_down, // 1: Count Up, 0: Count Down\n    input  wire             load,\n    input  wire [WIDTH-1:0] load_data,\n    output reg  [WIDTH-1:0] count,\n    output wire             terminal_count\n);\n\n    always @(posedge clk or negedge rst_n) begin\n        if (rst_n) begin\n            count <= {WIDTH{1'b0}};\n        end else if (load) begin\n            count <= load_data;\n        end else if (enable) begin\n            if (up_down)\n                count <= count + 1'b1;\n            else\n                count <= count - 1'b1;\n        end\n    end\n\n    // Terminal count flag: max value when counting up, 0 when counting down\n    assign terminal_count = enable && (\n        (up_down && (count == {WIDTH{1'b1}})) ||\n        (!up_down && (count == {WIDTH{1'b0}}))\n    );\n\nendmodule\n"
+  },
+  {
+    "mutant_id": "SUB->ADD@L24c31",
+    "rule": "SUB->ADD",
+    "line_no": 24,
+    "original_line": "count <= count - 1'b1;",
+    "mutated_line": "count <= count + 1'b1;",
+    "code": "// Parameterized Up/Down Counter with Synchronous Load, Enable, and Terminal Count\nmodule up_down_counter #(\n    parameter WIDTH = 8\n)(\n    input  wire             clk,\n    input  wire             rst_n,\n    input  wire             enable,\n    input  wire             up_down, // 1: Count Up, 0: Count Down\n    input  wire             load,\n    input  wire [WIDTH-1:0] load_data,\n    output reg  [WIDTH-1:0] count,\n    output wire             terminal_count\n);\n\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            count <= {WIDTH{1'b0}};\n        end else if (load) begin\n            count <= load_data;\n        end else if (enable) begin\n            if (up_down)\n                count <= count + 1'b1;\n            else\n                count <= count + 1'b1;\n        end\n    end\n\n    // Terminal count flag: max value when counting up, 0 when counting down\n    assign terminal_count = enable && (\n        (up_down && (count == {WIDTH{1'b1}})) ||\n        (!up_down && (count == {WIDTH{1'b0}}))\n    );\n\nendmodule\n"
+  },
+  {
+    "mutant_id": "BIT1->0@L24c33",
+    "rule": "BIT1->0",
+    "line_no": 24,
+    "original_line": "count <= count - 1'b1;",
+    "mutated_line": "count <= count - 1'b0;",
+    "code": "// Parameterized Up/Down Counter with Synchronous Load, Enable, and Terminal Count\nmodule up_down_counter #(\n    parameter WIDTH = 8\n)(\n    input  wire             clk,\n    input  wire             rst_n,\n    input  wire             enable,\n    input  wire             up_down, // 1: Count Up, 0: Count Down\n    input  wire             load,\n    input  wire [WIDTH-1:0] load_data,\n    output reg  [WIDTH-1:0] count,\n    output wire             terminal_count\n);\n\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            count <= {WIDTH{1'b0}};\n        end else if (load) begin\n            count <= load_data;\n        end else if (enable) begin\n            if (up_down)\n                count <= count + 1'b1;\n            else\n                count <= count - 1'b0;\n        end\n    end\n\n    // Terminal count flag: max value when counting up, 0 when counting down\n    assign terminal_count = enable && (\n        (up_down && (count == {WIDTH{1'b1}})) ||\n        (!up_down && (count == {WIDTH{1'b0}}))\n    );\n\nendmodule\n"
+  }
+]

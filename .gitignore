@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Model weights and caches (download them locally; see README)
+models/**/*.safetensors
+models/**/*.bin
+models/**/*.gguf
+models/**/*.pt
+models/**/*.part
+models/lora_*/
+
+# Simulation outputs
+*.vcd
+*.vvp
+obj_dir/
+
+# Local backups and logs
+_backup_before_fix/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

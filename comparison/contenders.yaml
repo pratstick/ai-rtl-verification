@@ -1,0 +1,85 @@
+# Contenders for the baseline comparison (synopsis week 8).
+#
+# Every contender gets the same RTL designs, the same prompts (src/generator/prompts.py),
+# the same Icarus Verilog simulator and the same feedback-repair budget.
+#
+# provider: hf | ollama | mock | openai | anthropic | gemini | compat | manual
+# API keys are read from the environment variable named in api_key_env.
+# Model ids change often: check the provider's model page before a run and edit here.
+#   OpenAI:    https://developers.openai.com/api/docs/models
+#   Anthropic: https://docs.anthropic.com/en/docs/about-claude/models
+#   Gemini:    https://ai.google.dev/gemini-api/docs/models
+#
+# deployment fields are used in the report's privacy / offline table.
+
+contenders:
+  # ---- Local (this project) ----
+  - name: local-qwen-1.5b
+    label: "This project: Qwen2.5-Coder-1.5B (local GPU)"
+    provider: hf
+    model: Qwen/Qwen2.5-Coder-1.5B-Instruct
+    quantization: none
+    deployment: {runs_offline: true, code_leaves_machine: false, cost: "Free after download (own GPU)"}
+
+  - name: local-ollama
+    label: "This project: Qwen2.5-Coder via Ollama (local)"
+    provider: ollama
+    model: qwen2.5-coder:1.5b
+    deployment: {runs_offline: true, code_leaves_machine: false, cost: "Free (own hardware)"}
+
+  - name: template-mock
+    label: "Rule-based template generator (no LLM, reference)"
+    provider: mock
+    deployment: {runs_offline: true, code_leaves_machine: false, cost: "Free"}
+
+  - name: reference-tb
+    label: "Hand-written reference testbenches (upper bound)"
+    provider: files
+    folder: comparison/reference_tbs
+    deployment: {runs_offline: true, code_leaves_machine: false, cost: "Engineer time"}
+
+  # ---- Cloud chatbots via API (needs your own key in an env var) ----
+  - name: chatgpt-api
+    label: "ChatGPT (OpenAI API)"
+    provider: openai
+    model: gpt-5.4-mini
+    api_key_env: OPENAI_API_KEY
+    deployment: {runs_offline: false, code_leaves_machine: true, cost: "Pay per token"}
+
+  - name: claude-api
+    label: "Claude (Anthropic API)"
+    provider: anthropic
+    model: claude-sonnet-5-5
+    api_key_env: ANTHROPIC_API_KEY
+    deployment: {runs_offline: false, code_leaves_machine: true, cost: "Pay per token"}
+
+  - name: gemini-api
+    label: "Gemini (Google API)"
+    provider: gemini
+    model: gemini-3.6-flash
+    api_key_env: GEMINI_API_KEY
+    deployment: {runs_offline: false, code_leaves_machine: true, cost: "Pay per token (free tier exists)"}
+
+  - name: deepseek-api
+    label: "DeepSeek (OpenAI-compatible API)"
+    provider: compat
+    model: deepseek-chat
+    base_url: https://api.deepseek.com/v1
+    api_key_env: DEEPSEEK_API_KEY
+    deployment: {runs_offline: false, code_leaves_machine: true, cost: "Pay per token"}
+
+  # ---- Cloud chatbots via their web page (no key: copy-paste) ----
+  - name: chatgpt-web
+    label: "ChatGPT (chatgpt.com, pasted manually)"
+    provider: manual
+    deployment: {runs_offline: false, code_leaves_machine: true, cost: "Free tier / subscription"}
+
+  - name: gemini-web
+    label: "Gemini (gemini.google.com, pasted manually)"
+    provider: manual
+    deployment: {runs_offline: false, code_leaves_machine: true, cost: "Free tier / subscription"}
+
+  - name: claude-web
+    label: "Claude (claude.ai, pasted manually)"
+    provider: manual
+    deployment: {runs_offline: false, code_leaves_machine: true, cost: "Free tier / subscription"}

@@ -1,0 +1,109 @@
+{
+  "backend": "mock",
+  "model": "mock",
+  "simulator": "iverilog",
+  "max_retries": 1,
+  "metrics": {
+    "total_designs": 6,
+    "passed_designs": 6,
+    "pass_at_1": 0.0,
+    "pass_at_k": 1.0,
+    "syntax_validity_rate": 0.0,
+    "repair_success_rate": 1.0,
+    "avg_iterations_to_success": 2.0,
+    "total_time_seconds": 1.8551535606384277,
+    "avg_toggle_coverage": 28.566666666666666
+  },
+  "designs": [
+    {
+      "module": "alu",
+      "passed": true,
+      "iterations": 2,
+      "passed_first_try": false,
+      "final_stage": "PASSED",
+      "seconds": 0.33,
+      "toggle_coverage_percent": 22.0,
+      "checks_in_final_tb": 4,
+      "stages": [
+        "COMPILE",
+        "PASSED"
+      ],
+      "last_error": ""
+    },
+    {
+      "module": "up_down_counter",
+      "passed": true,
+      "iterations": 2,
+      "passed_first_try": false,
+      "final_stage": "PASSED",
+      "seconds": 0.31,
+      "toggle_coverage_percent": 4.5,
+      "checks_in_final_tb": 2,
+      "stages": [
+        "COMPILE",
+        "PASSED"
+      ],
+      "last_error": ""
+    },
+    {
+      "module": "sequence_detector_1011",
+      "passed": true,
+      "iterations": 2,
+      "passed_first_try": false,
+      "final_stage": "PASSED",
+      "seconds": 0.3,
+      "toggle_coverage_percent": 12.5,
+      "checks_in_final_tb": 2,
+      "stages": [
+        "COMPILE",
+        "PASSED"
+      ],
+      "last_error": ""
+    },
+    {
+      "module": "traffic_light_controller",
+      "passed": true,
+      "iterations": 2,
+      "passed_first_try": false,
+      "final_stage": "PASSED",
+      "seconds": 0.31,
+      "toggle_coverage_percent": 86.7,
+      "checks_in_final_tb": 2,
+      "stages": [
+        "COMPILE",
+        "PASSED"
+      ],
+      "last_error": ""
+    },
+    {
+      "module": "uart_tx",
+      "passed": true,
+      "iterations": 2,
+      "passed_first_try": false,
+      "final_stage": "PASSED",
+      "seconds": 0.3,
+      "toggle_coverage_percent": 2.8,
+      "checks_in_final_tb": 3,
+      "stages": [
+        "COMPILE",
+        "PASSED"
+      ],
+      "last_error": ""
+    },
+    {
+      "module": "sync_fifo",
+      "passed": true,
+      "iterations": 2,
+      "passed_first_try": false,
+      "final_stage": "PASSED",
+      "seconds": 0.31,
+      "toggle_coverage_percent": 42.9,
+      "checks_in_final_tb": 3,
+      "stages": [
+        "COMPILE",
+        "PASSED"
+      ],
+      "last_error": ""
+    }
+  ]
+}

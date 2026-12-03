@@ -1,0 +1,668 @@
+{
+  "contender": "template-mock",
+  "label": "Rule-based template generator (no LLM, reference)",
+  "provider": "mock",
+  "model": "",
+  "deployment": {
+    "runs_offline": true,
+    "code_leaves_machine": false,
+    "cost": "Free"
+  },
+  "max_retries": 3,
+  "run_at": "2026-12-03T07:53:27+00:00",
+  "hardware": {
+    "os": "Linux 6.18.44-fc-v1157",
+    "python": "3.13.18",
+    "cpu": "x86_64"
+  },
+  "designs": [
+    {
+      "design": "alu",
+      "status": "passed",
+      "iterations": 2,
+      "first_attempt_stage": "COMPILE",
+      "final_stage": "PASSED",
+      "final_error": "",
+      "calls": [
+        {
+          "call": 1,
+          "latency_s": 0.00046810599997115787,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "response_chars": 1111,
+          "cached": false
+        },
+        {
+          "call": 2,
+          "latency_s": 0.0003829980000773503,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "response_chars": 1076,
+          "cached": false
+        }
+      ],
+      "gen_latency_total_s": 0.001,
+      "wall_time_s": 0.029,
+      "mutation": {
+        "module_name": "alu",
+        "valid_mutants": 12,
+        "killed": 3,
+        "score": 0.25,
+        "details": [
+          {
+            "mutant": "ADD->SUB@L30c37",
+            "rule": "ADD->SUB",
+            "line": 30,
+            "change": "sum_temp = {1'b0, a} + {1'b0, b};  =>  sum_temp = {1'b0, a} - {1'b0, b};",
+            "status": "killed"
+          },
+          {
+            "mutant": "AND->OR@L41c28",
+            "rule": "AND->OR",
+            "line": 41,
+            "change": "OP_AND: out = a & b;  =>  OP_AND: out = a | b;",
+            "status": "killed"
+          },
+          {
+            "mutant": "BIT0->1@L26c16",
+            "rule": "BIT0->1",
+            "line": 26,
+            "change": "carry = 1'b0;  =>  carry = 1'b1;",
+            "status": "survived"
+          },
+          {
+            "mutant": "EQ->NE@L57c23",
+            "rule": "EQ->NE",
+            "line": 57,
+            "change": "assign zero = (out == 8'h00);  =>  assign zero = (out != 8'h00);",
+            "status": "killed"
+          },
+          {
+            "mutant": "GT->GE@L51c32",
+            "rule": "GT->GE",
+            "line": 51,
+            "change": "carry = (b[2:0] > 0) ? a[b[2:0] - 1] : 1'b0;  =>  carry = (b[2:0] >= 0) ? a[b[2:0] - 1] : 1'b0;",
+            "status": "survived"
+          },
+          {
+            "mutant": "LAND->LOR@L39c42",
+            "rule": "LAND->LOR",
+            "line": 39,
+            "change": "overflow = (a[7] != b[7]) && (out[7] != a[7]);  =>  overflow = (a[7] != b[7]) || (out[7] != a[7]);",
+            "status": "survived"
+          },
+          {
+            "mutant": "NE->EQ@L39c53",
+            "rule": "NE->EQ",
+            "line": 39,
+            "change": "overflow = (a[7] != b[7]) && (out[7] != a[7]);  =>  overflow = (a[7] != b[7]) && (out[7] == a[7]);",
+            "status": "survived"
+          },
+          {
+            "mutant": "OR->AND@L42c28",
+            "rule": "OR->AND",
+            "line": 42,
+            "change": "OP_OR:  out = a | b;  =>  OP_OR:  out = a & b;",
+            "status": "survived"
+          },
+          {
+            "mutant": "SHL->SHR@L46c24",
+            "rule": "SHL->SHR",
+            "line": 46,
+            "change": "out = a << b[2:0];  =>  out = a >> b[2:0];",
+            "status": "survived"
+          },
+          {
+            "mutant": "SHR->SHL@L50c24",
+            "rule": "SHR->SHL",
+            "line": 50,
+            "change": "out = a >> b[2:0];  =>  out = a << b[2:0];",
+            "status": "survived"
+          },
+          {
+            "mutant": "SUB->ADD@L51c48",
+            "rule": "SUB->ADD",
+            "line": 51,
+            "change": "carry = (b[2:0] > 0) ? a[b[2:0] - 1] : 1'b0;  =>  carry = (b[2:0] > 0) ? a[b[2:0] + 1] : 1'b0;",
+            "status": "survived"
+          },
+          {
+            "mutant": "XOR->OR@L43c28",
+            "rule": "XOR->OR",
+            "line": 43,
+            "change": "OP_XOR: out = a ^ b;  =>  OP_XOR: out = a | b;",
+            "status": "survived"
+          }
+        ]
+      },
+      "mutants_total": 12,
+      "testbench_file": "testbenches/template-mock/tb_alu.sv"
+    },
+    {
+      "design": "up_down_counter",
+      "status": "passed",
+      "iterations": 2,
+      "first_attempt_stage": "COMPILE",
+      "final_stage": "PASSED",
+      "final_error": "",
+      "calls": [
+        {
+          "call": 1,
+          "latency_s": 0.0006028149999792731,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "response_chars": 842,
+          "cached": false
+        },
+        {
+          "call": 2,
+          "latency_s": 0.0005115540000133478,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "response_chars": 807,
+          "cached": false
+        }
+      ],
+      "gen_latency_total_s": 0.001,
+      "wall_time_s": 0.021,
+      "mutation": {
+        "module_name": "up_down_counter",
+        "valid_mutants": 7,
+        "killed": 0,
+        "score": 0.0,
+        "details": [
+          {
+            "mutant": "ADD->SUB@L22c31",
+            "rule": "ADD->SUB",
+            "line": 22,
+            "change": "count <= count + 1'b1;  =>  count <= count - 1'b1;",
+            "status": "survived"
+          },
+          {
+            "mutant": "BIT0->1@L17c28",
+            "rule": "BIT0->1",
+            "line": 17,
+            "change": "count <= {WIDTH{1'b0}};  =>  count <= {WIDTH{1'b1}};",
+            "status": "survived"
+          },
+          {
+            "mutant": "BIT1->0@L22c33",
+            "rule": "BIT1->0",
+            "line": 22,
+            "change": "count <= count + 1'b1;  =>  count <= count + 1'b0;",
+            "status": "survived"
+          },
+          {
+            "mutant": "LAND->LOR@L29c35",
+            "rule": "LAND->LOR",
+            "line": 29,
+            "change": "assign terminal_count = enable && (  =>  assign terminal_count = enable || (",
+            "status": "survived"
+          },
+          {
+            "mutant": "NOT-DROP@L16c12",
+            "rule": "NOT-DROP",
+            "line": 16,
+            "change": "if (!rst_n) begin  =>  if (rst_n) begin",
+            "status": "survived"
+          },
+          {
+            "mutant": "SUB->ADD@L24c31",
+            "rule": "SUB->ADD",
+            "line": 24,
+            "change": "count <= count - 1'b1;  =>  count <= count + 1'b1;",
+            "status": "survived"
+          },
+          {
+            "mutant": "BIT1->0@L24c33",
+            "rule": "BIT1->0",
+            "line": 24,
+            "change": "count <= count - 1'b1;  =>  count <= count - 1'b0;",
+            "status": "survived"
+          }
+        ]
+      },
+      "mutants_total": 7,
+      "testbench_file": "testbenches/template-mock/tb_up_down_counter.sv"
+    },
+    {
+      "design": "sequence_detector_1011",
+      "status": "passed",
+      "iterations": 2,
+      "first_attempt_stage": "COMPILE",
+      "final_stage": "PASSED",
+      "final_error": "",
+      "calls": [
+        {
+          "call": 1,
+          "latency_s": 0.0003855349999639657,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "response_chars": 653,
+          "cached": false
+        },
+        {
+          "call": 2,
+          "latency_s": 0.0006597059999648991,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "response_chars": 618,
+          "cached": false
+        }
+      ],
+      "gen_latency_total_s": 0.001,
+      "wall_time_s": 0.021,
+      "mutation": {
+        "module_name": "sequence_detector_1011",
+        "valid_mutants": 6,
+        "killed": 0,
+        "score": 0.0,
+        "details": [
+          {
+            "mutant": "BIT0->1@L27c23",
+            "rule": "BIT0->1",
+            "line": 27,
+            "change": "seq_detected = 1'b0;  =>  seq_detected = 1'b1;",
+            "status": "survived"
+          },
+          {
+            "mutant": "BIT1->0@L41c35",
+            "rule": "BIT1->0",
+            "line": 41,
+            "change": "seq_detected = 1'b1; // Detected 1011!  =>  seq_detected = 1'b0; // Detected 1011!",
+            "status": "survived"
+          },
+          {
+            "mutant": "COND-INVERT@L37c29",
+            "rule": "COND-INVERT",
+            "line": 37,
+            "change": "next_state = data_in ? S3 : S0;  =>  next_state = !data_in ? S3 : S0;",
+            "status": "survived"
+          },
+          {
+            "mutant": "NOT-DROP@L19c12",
+            "rule": "NOT-DROP",
+            "line": 19,
+            "change": "if (!rst_n)  =>  if (rst_n)",
+            "status": "survived"
+          },
+          {
+            "mutant": "COND-INVERT@L34c29",
+            "rule": "COND-INVERT",
+            "line": 34,
+            "change": "next_state = data_in ? S1 : S2;  =>  next_state = !data_in ? S1 : S2;",
+            "status": "survived"
+          },
+          {
+            "mutant": "COND-INVERT@L31c29",
+            "rule": "COND-INVERT",
+            "line": 31,
+            "change": "next_state = data_in ? S1 : S0;  =>  next_state = !data_in ? S1 : S0;",
+            "status": "survived"
+          }
+        ]
+      },
+      "mutants_total": 6,
+      "testbench_file": "testbenches/template-mock/tb_sequence_detector_1011.sv"
+    },
+    {
+      "design": "traffic_light_controller",
+      "status": "passed",
+      "iterations": 2,
+      "first_attempt_stage": "COMPILE",
+      "final_stage": "PASSED",
+      "final_error": "",
+      "calls": [
+        {
+          "call": 1,
+          "latency_s": 0.00026686000001063803,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "response_chars": 1227,
+          "cached": false
+        },
+        {
+          "call": 2,
+          "latency_s": 0.00034511199999087694,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "response_chars": 1192,
+          "cached": false
+        }
+      ],
+      "gen_latency_total_s": 0.001,
+      "wall_time_s": 0.022,
+      "mutation": {
+        "module_name": "traffic_light_controller",
+        "valid_mutants": 11,
+        "killed": 1,
+        "score": 0.09090909090909091,
+        "details": [
+          {
+            "mutant": "ADD->SUB@L36c39",
+            "rule": "ADD->SUB",
+            "line": 36,
+            "change": "timer         <= timer + 1'b1;  =>  timer         <= timer - 1'b1;",
+            "status": "survived"
+          },
+          {
+            "mutant": "BIT1->0@L36c41",
+            "rule": "BIT1->0",
+            "line": 36,
+            "change": "timer         <= timer + 1'b1;  =>  timer         <= timer + 1'b0;",
+            "status": "survived"
+          },
+          {
+            "mutant": "EQ->NE@L66c37",
+            "rule": "EQ->NE",
+            "line": 66,
+            "change": "walk_light  = (current_state == S_RED && !emergency_sensor);  =>  walk_light  = (current_state != S_RED && !emergency_sensor);",
+            "status": "survived"
+          },
+          {
+            "mutant": "LAND->LOR@L46c38",
+            "rule": "LAND->LOR",
+            "line": 46,
+            "change": "if (timer >= RED_TIME && !emergency_sensor)  =>  if (timer >= RED_TIME || !emergency_sensor)",
+            "status": "survived"
+          },
+          {
+            "mutant": "LOR->LAND@L52c40",
+            "rule": "LOR->LAND",
+            "line": 52,
+            "change": "else if (pedestrian_req || (timer >= GREEN_TIME))  =>  else if (pedestrian_req && (timer >= GREEN_TIME))",
+            "status": "survived"
+          },
+          {
+            "mutant": "NE->EQ@L32c30",
+            "rule": "NE->EQ",
+            "line": 32,
+            "change": "if (current_state != next_state) begin  =>  if (current_state == next_state) begin",
+            "status": "survived"
+          },
+          {
+            "mutant": "NOT-DROP@L46c41",
+            "rule": "NOT-DROP",
+            "line": 46,
+            "change": "if (timer >= RED_TIME && !emergency_sensor)  =>  if (timer >= RED_TIME && emergency_sensor)",
+            "status": "survived"
+          },
+          {
+            "mutant": "GE->GT@L46c26",
+            "rule": "GE->GT",
+            "line": 46,
+            "change": "if (timer >= RED_TIME && !emergency_sensor)  =>  if (timer > RED_TIME && !emergency_sensor)",
+            "status": "survived"
+          },
+          {
+            "mutant": "LAND->LOR@L66c46",
+            "rule": "LAND->LOR",
+            "line": 66,
+            "change": "walk_light  = (current_state == S_RED && !emergency_sensor);  =>  walk_light  = (current_state == S_RED || !emergency_sensor);",
+            "status": "survived"
+          },
+          {
+            "mutant": "NOT-DROP@L25c12",
+            "rule": "NOT-DROP",
+            "line": 25,
+            "change": "if (!rst_n) begin  =>  if (rst_n) begin",
+            "status": "killed"
+          },
+          {
+            "mutant": "NOT-DROP@L66c49",
+            "rule": "NOT-DROP",
+            "line": 66,
+            "change": "walk_light  = (current_state == S_RED && !emergency_sensor);  =>  walk_light  = (current_state == S_RED && emergency_sensor);",
+            "status": "survived"
+          }
+        ]
+      },
+      "mutants_total": 11,
+      "testbench_file": "testbenches/template-mock/tb_traffic_light_controller.sv"
+    },
+    {
+      "design": "uart_tx",
+      "status": "passed",
+      "iterations": 2,
+      "first_attempt_stage": "COMPILE",
+      "final_stage": "PASSED",
+      "final_error": "",
+      "calls": [
+        {
+          "call": 1,
+          "latency_s": 0.0007795380000743535,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "response_chars": 728,
+          "cached": false
+        },
+        {
+          "call": 2,
+          "latency_s": 0.0012044200000218552,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "response_chars": 693,
+          "cached": false
+        }
+      ],
+      "gen_latency_total_s": 0.002,
+      "wall_time_s": 0.023,
+      "mutation": {
+        "module_name": "uart_tx",
+        "valid_mutants": 12,
+        "killed": 0,
+        "score": 0.0,
+        "details": [
+          {
+            "mutant": "ADD->SUB@L67c51",
+            "rule": "ADD->SUB",
+            "line": 67,
+            "change": "bit_index <= bit_index + 1'b1;  =>  bit_index <= bit_index - 1'b1;",
+            "status": "survived"
+          },
+          {
+            "mutant": "BIT0->1@L46c37",
+            "rule": "BIT0->1",
+            "line": 46,
+            "change": "tx_active <= 1'b0;  =>  tx_active <= 1'b1;",
+            "status": "survived"
+          },
+          {
+            "mutant": "BIT1->0@L78c49",
+            "rule": "BIT1->0",
+            "line": 78,
+            "change": "clk_count <= clk_count + 1'b1;  =>  clk_count <= clk_count + 1'b0;",
+            "status": "survived"
+          },
+          {
+            "mutant": "LT->LE@L52c34",
+            "rule": "LT->LE",
+            "line": 52,
+            "change": "if (clk_count < CLKS_PER_BIT - 1) begin  =>  if (clk_count <= CLKS_PER_BIT - 1) begin",
+            "status": "survived"
+          },
+          {
+            "mutant": "NOT-DROP@L26c12",
+            "rule": "NOT-DROP",
+            "line": 26,
+            "change": "if (!rst_n) begin  =>  if (rst_n) begin",
+            "status": "survived"
+          },
+          {
+            "mutant": "SUB->ADD@L52c49",
+            "rule": "SUB->ADD",
+            "line": 52,
+            "change": "if (clk_count < CLKS_PER_BIT - 1) begin  =>  if (clk_count < CLKS_PER_BIT + 1) begin",
+            "status": "survived"
+          },
+          {
+            "mutant": "ADD->SUB@L78c47",
+            "rule": "ADD->SUB",
+            "line": 78,
+            "change": "clk_count <= clk_count + 1'b1;  =>  clk_count <= clk_count - 1'b1;",
+            "status": "survived"
+          },
+          {
+            "mutant": "BIT0->1@L87c33",
+            "rule": "BIT0->1",
+            "line": 87,
+            "change": "tx_active <= 1'b0;  =>  tx_active <= 1'b1;",
+            "status": "survived"
+          },
+          {
+            "mutant": "BIT1->0@L38c33",
+            "rule": "BIT1->0",
+            "line": 38,
+            "change": "tx_serial <= 1'b1;  =>  tx_serial <= 1'b0;",
+            "status": "survived"
+          },
+          {
+            "mutant": "LT->LE@L66c38",
+            "rule": "LT->LE",
+            "line": 66,
+            "change": "if (bit_index < 7) begin  =>  if (bit_index <= 7) begin",
+            "status": "survived"
+          },
+          {
+            "mutant": "SUB->ADD@L62c49",
+            "rule": "SUB->ADD",
+            "line": 62,
+            "change": "if (clk_count < CLKS_PER_BIT - 1) begin  =>  if (clk_count < CLKS_PER_BIT + 1) begin",
+            "status": "survived"
+          },
+          {
+            "mutant": "ADD->SUB@L63c47",
+            "rule": "ADD->SUB",
+            "line": 63,
+            "change": "clk_count <= clk_count + 1'b1;  =>  clk_count <= clk_count - 1'b1;",
+            "status": "survived"
+          }
+        ]
+      },
+      "mutants_total": 12,
+      "testbench_file": "testbenches/template-mock/tb_uart_tx.sv"
+    },
+    {
+      "design": "sync_fifo",
+      "status": "passed",
+      "iterations": 2,
+      "first_attempt_stage": "COMPILE",
+      "final_stage": "PASSED",
+      "final_error": "",
+      "calls": [
+        {
+          "call": 1,
+          "latency_s": 0.00022481299993160064,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "response_chars": 1405,
+          "cached": false
+        },
+        {
+          "call": 2,
+          "latency_s": 0.00029423299997688446,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "response_chars": 1370,
+          "cached": false
+        }
+      ],
+      "gen_latency_total_s": 0.001,
+      "wall_time_s": 0.022,
+      "mutation": {
+        "module_name": "sync_fifo",
+        "valid_mutants": 12,
+        "killed": 7,
+        "score": 0.5833333333333334,
+        "details": [
+          {
+            "mutant": "ADD->SUB@L53c48",
+            "rule": "ADD->SUB",
+            "line": 53,
+            "change": "2'b10: fifo_count <= fifo_count + 1'b1; // Write only  =>  2'b10: fifo_count <= fifo_count - 1'b1; // Write only",
+            "status": "survived"
+          },
+          {
+            "mutant": "BIT0->1@L32c68",
+            "rule": "BIT0->1",
+            "line": 32,
+            "change": "wr_ptr      <= (wr_ptr == FIFO_DEPTH - 1) ? {ADDR_WIDTH{1'b0}} : wr_ptr + 1'b1;  =>  wr_ptr      <= (wr_ptr == FIFO_DEPTH - 1) ? {ADDR_WIDTH{1'b1}} : wr_ptr + 1'b1;",
+            "status": "survived"
+          },
+          {
+            "mutant": "BIT1->0@L32c86",
+            "rule": "BIT1->0",
+            "line": 32,
+            "change": "wr_ptr      <= (wr_ptr == FIFO_DEPTH - 1) ? {ADDR_WIDTH{1'b0}} : wr_ptr + 1'b1;  =>  wr_ptr      <= (wr_ptr == FIFO_DEPTH - 1) ? {ADDR_WIDTH{1'b0}} : wr_ptr + 1'b0;",
+            "status": "killed"
+          },
+          {
+            "mutant": "EQ->NE@L24c31",
+            "rule": "EQ->NE",
+            "line": 24,
+            "change": "assign empty = (fifo_count == 0);  =>  assign empty = (fifo_count != 0);",
+            "status": "killed"
+          },
+          {
+            "mutant": "LAND->LOR@L41c27",
+            "rule": "LAND->LOR",
+            "line": 41,
+            "change": "end else if (rd_en && !empty) begin  =>  end else if (rd_en || !empty) begin",
+            "status": "killed"
+          },
+          {
+            "mutant": "NOT-DROP@L41c30",
+            "rule": "NOT-DROP",
+            "line": 41,
+            "change": "end else if (rd_en && !empty) begin  =>  end else if (rd_en && empty) begin",
+            "status": "killed"
+          },
+          {
+            "mutant": "SUB->ADD@L54c48",
+            "rule": "SUB->ADD",
+            "line": 54,
+            "change": "2'b01: fifo_count <= fifo_count - 1'b1; // Read only  =>  2'b01: fifo_count <= fifo_count + 1'b1; // Read only",
+            "status": "survived"
+          },
+          {
+            "mutant": "ADD->SUB@L43c80",
+            "rule": "ADD->SUB",
+            "line": 43,
+            "change": "rd_ptr  <= (rd_ptr == FIFO_DEPTH - 1) ? {ADDR_WIDTH{1'b0}} : rd_ptr + 1'b1;  =>  rd_ptr  <= (rd_ptr == FIFO_DEPTH - 1) ? {ADDR_WIDTH{1'b0}} : rd_ptr - 1'b1;",
+            "status": "killed"
+          },
+          {
+            "mutant": "BIT0->1@L29c34",
+            "rule": "BIT0->1",
+            "line": 29,
+            "change": "wr_ptr <= {ADDR_WIDTH{1'b0}};  =>  wr_ptr <= {ADDR_WIDTH{1'b1}};",
+            "status": "killed"
+          },
+          {
+            "mutant": "BIT1->0@L54c50",
+            "rule": "BIT1->0",
+            "line": 54,
+            "change": "2'b01: fifo_count <= fifo_count - 1'b1; // Read only  =>  2'b01: fifo_count <= fifo_count - 1'b0; // Read only",
+            "status": "survived"
+          },
+          {
+            "mutant": "EQ->NE@L43c31",
+            "rule": "EQ->NE",
+            "line": 43,
+            "change": "rd_ptr  <= (rd_ptr == FIFO_DEPTH - 1) ? {ADDR_WIDTH{1'b0}} : rd_ptr + 1'b1;  =>  rd_ptr  <= (rd_ptr != FIFO_DEPTH - 1) ? {ADDR_WIDTH{1'b0}} : rd_ptr + 1'b1;",
+            "status": "killed"
+          },
+          {
+            "mutant": "LAND->LOR@L30c27",
+            "rule": "LAND->LOR",
+            "line": 30,
+            "change": "end else if (wr_en && !full) begin  =>  end else if (wr_en || !full) begin",
+            "status": "survived"
+          }
+        ]
+      },
+      "mutants_total": 12,
+      "testbench_file": "testbenches/template-mock/tb_sync_fifo.sv"
+    }
+  ]
+}

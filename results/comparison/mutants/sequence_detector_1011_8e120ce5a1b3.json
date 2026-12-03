@@ -1,0 +1,50 @@
+[
+  {
+    "mutant_id": "BIT0->1@L27c23",
+    "rule": "BIT0->1",
+    "line_no": 27,
+    "original_line": "seq_detected = 1'b0;",
+    "mutated_line": "seq_detected = 1'b1;",
+    "code": "// Sequence Detector 1011 (Overlapping, Mealy Machine)\nmodule sequence_detector_1011 (\n    input  wire clk,\n    input  wire rst_n,\n    input  wire data_in,\n    output reg  seq_detected,\n    output reg  [1:0] state\n);\n\n    localparam S0 = 2'b00; // Reset / initial state\n    localparam S1 = 2'b01; // Got '1'\n    localparam S2 = 2'b10; // Got '10'\n    localparam S3 = 2'b11; // Got '101'\n\n    reg [1:0] next_state;\n\n    // State register\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n)\n            state <= S0;\n        else\n            state <= next_state;\n    end\n\n    // Next-state & output logic (Mealy)\n    always @(*) begin\n        seq_detected = 1'b1;\n        next_state   = state;\n        case (state)\n            S0: begin\n                next_state = data_in ? S1 : S0;\n            end\n            S1: begin\n                next_state = data_in ? S1 : S2;\n            end\n            S2: begin\n                next_state = data_in ? S3 : S0;\n            end\n            S3: begin\n                if (data_in) begin\n                    seq_detected = 1'b1; // Detected 1011!\n                    next_state   = S1;   // Overlap: final '1' can be start of next '1011'\n                end else begin\n                    next_state   = S2;   // Got '1010', suffix '10' moves to S2\n                end\n            end\n            default: next_state = S0;\n        endcase\n    end\n\nendmodule\n"
+  },
+  {
+    "mutant_id": "BIT1->0@L41c35",
+    "rule": "BIT1->0",
+    "line_no": 41,
+    "original_line": "seq_detected = 1'b1; // Detected 1011!",
+    "mutated_line": "seq_detected = 1'b0; // Detected 1011!",
+    "code": "// Sequence Detector 1011 (Overlapping, Mealy Machine)\nmodule sequence_detector_1011 (\n    input  wire clk,\n    input  wire rst_n,\n    input  wire data_in,\n    output reg  seq_detected,\n    output reg  [1:0] state\n);\n\n    localparam S0 = 2'b00; // Reset / initial state\n    localparam S1 = 2'b01; // Got '1'\n    localparam S2 = 2'b10; // Got '10'\n    localparam S3 = 2'b11; // Got '101'\n\n    reg [1:0] next_state;\n\n    // State register\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n)\n            state <= S0;\n        else\n            state <= next_state;\n    end\n\n    // Next-state & output logic (Mealy)\n    always @(*) begin\n        seq_detected = 1'b0;\n        next_state   = state;\n        case (state)\n            S0: begin\n                next_state = data_in ? S1 : S0;\n            end\n            S1: begin\n                next_state = data_in ? S1 : S2;\n            end\n            S2: begin\n                next_state = data_in ? S3 : S0;\n            end\n            S3: begin\n                if (data_in) begin\n                    seq_detected = 1'b0; // Detected 1011!\n                    next_state   = S1;   // Overlap: final '1' can be start of next '1011'\n                end else begin\n                    next_state   = S2;   // Got '1010', suffix '10' moves to S2\n                end\n            end\n            default: next_state = S0;\n        endcase\n    end\n\nendmodule\n"
+  },
+  {
+    "mutant_id": "COND-INVERT@L37c29",
+    "rule": "COND-INVERT",
+    "line_no": 37,
+    "original_line": "next_state = data_in ? S3 : S0;",
+    "mutated_line": "next_state = !data_in ? S3 : S0;",
+    "code": "// Sequence Detector 1011 (Overlapping, Mealy Machine)\nmodule sequence_detector_1011 (\n    input  wire clk,\n    input  wire rst_n,\n    input  wire data_in,\n    output reg  seq_detected,\n    output reg  [1:0] state\n);\n\n    localparam S0 = 2'b00; // Reset / initial state\n    localparam S1 = 2'b01; // Got '1'\n    localparam S2 = 2'b10; // Got '10'\n    localparam S3 = 2'b11; // Got '101'\n\n    reg [1:0] next_state;\n\n    // State register\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n)\n            state <= S0;\n        else\n            state <= next_state;\n    end\n\n    // Next-state & output logic (Mealy)\n    always @(*) begin\n        seq_detected = 1'b0;\n        next_state   = state;\n        case (state)\n            S0: begin\n                next_state = data_in ? S1 : S0;\n            end\n            S1: begin\n                next_state = data_in ? S1 : S2;\n            end\n            S2: begin\n                next_state = !data_in ? S3 : S0;\n            end\n            S3: begin\n                if (data_in) begin\n                    seq_detected = 1'b1; // Detected 1011!\n                    next_state   = S1;   // Overlap: final '1' can be start of next '1011'\n                end else begin\n                    next_state   = S2;   // Got '1010', suffix '10' moves to S2\n                end\n            end\n            default: next_state = S0;\n        endcase\n    end\n\nendmodule\n"
+  },
+  {
+    "mutant_id": "NOT-DROP@L19c12",
+    "rule": "NOT-DROP",
+    "line_no": 19,
+    "original_line": "if (!rst_n)",
+    "mutated_line": "if (rst_n)",
+    "code": "// Sequence Detector 1011 (Overlapping, Mealy Machine)\nmodule sequence_detector_1011 (\n    input  wire clk,\n    input  wire rst_n,\n    input  wire data_in,\n    output reg  seq_detected,\n    output reg  [1:0] state\n);\n\n    localparam S0 = 2'b00; // Reset / initial state\n    localparam S1 = 2'b01; // Got '1'\n    localparam S2 = 2'b10; // Got '10'\n    localparam S3 = 2'b11; // Got '101'\n\n    reg [1:0] next_state;\n\n    // State register\n    always @(posedge clk or negedge rst_n) begin\n        if (rst_n)\n            state <= S0;\n        else\n            state <= next_state;\n    end\n\n    // Next-state & output logic (Mealy)\n    always @(*) begin\n        seq_detected = 1'b0;\n        next_state   = state;\n        case (state)\n            S0: begin\n                next_state = data_in ? S1 : S0;\n            end\n            S1: begin\n                next_state = data_in ? S1 : S2;\n            end\n            S2: begin\n                next_state = data_in ? S3 : S0;\n            end\n            S3: begin\n                if (data_in) begin\n                    seq_detected = 1'b1; // Detected 1011!\n                    next_state   = S1;   // Overlap: final '1' can be start of next '1011'\n                end else begin\n                    next_state   = S2;   // Got '1010', suffix '10' moves to S2\n                end\n            end\n            default: next_state = S0;\n        endcase\n    end\n\nendmodule\n"
+  },
+  {
+    "mutant_id": "COND-INVERT@L34c29",
+    "rule": "COND-INVERT",
+    "line_no": 34,
+    "original_line": "next_state = data_in ? S1 : S2;",
+    "mutated_line": "next_state = !data_in ? S1 : S2;",
+    "code": "// Sequence Detector 1011 (Overlapping, Mealy Machine)\nmodule sequence_detector_1011 (\n    input  wire clk,\n    input  wire rst_n,\n    input  wire data_in,\n    output reg  seq_detected,\n    output reg  [1:0] state\n);\n\n    localparam S0 = 2'b00; // Reset / initial state\n    localparam S1 = 2'b01; // Got '1'\n    localparam S2 = 2'b10; // Got '10'\n    localparam S3 = 2'b11; // Got '101'\n\n    reg [1:0] next_state;\n\n    // State register\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n)\n            state <= S0;\n        else\n            state <= next_state;\n    end\n\n    // Next-state & output logic (Mealy)\n    always @(*) begin\n        seq_detected = 1'b0;\n        next_state   = state;\n        case (state)\n            S0: begin\n                next_state = data_in ? S1 : S0;\n            end\n            S1: begin\n                next_state = !data_in ? S1 : S2;\n            end\n            S2: begin\n                next_state = data_in ? S3 : S0;\n            end\n            S3: begin\n                if (data_in) begin\n                    seq_detected = 1'b1; // Detected 1011!\n                    next_state   = S1;   // Overlap: final '1' can be start of next '1011'\n                end else begin\n                    next_state   = S2;   // Got '1010', suffix '10' moves to S2\n                end\n            end\n            default: next_state = S0;\n        endcase\n    end\n\nendmodule\n"
+  },
+  {
+    "mutant_id": "COND-INVERT@L31c29",
+    "rule": "COND-INVERT",
+    "line_no": 31,
+    "original_line": "next_state = data_in ? S1 : S0;",
+    "mutated_line": "next_state = !data_in ? S1 : S0;",
+    "code": "// Sequence Detector 1011 (Overlapping, Mealy Machine)\nmodule sequence_detector_1011 (\n    input  wire clk,\n    input  wire rst_n,\n    input  wire data_in,\n    output reg  seq_detected,\n    output reg  [1:0] state\n);\n\n    localparam S0 = 2'b00; // Reset / initial state\n    localparam S1 = 2'b01; // Got '1'\n    localparam S2 = 2'b10; // Got '10'\n    localparam S3 = 2'b11; // Got '101'\n\n    reg [1:0] next_state;\n\n    // State register\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n)\n            state <= S0;\n        else\n            state <= next_state;\n    end\n\n    // Next-state & output logic (Mealy)\n    always @(*) begin\n        seq_detected = 1'b0;\n        next_state   = state;\n        case (state)\n            S0: begin\n                next_state = !data_in ? S1 : S0;\n            end\n            S1: begin\n                next_state = data_in ? S1 : S2;\n            end\n            S2: begin\n                next_state = data_in ? S3 : S0;\n            end\n            S3: begin\n                if (data_in) begin\n                    seq_detected = 1'b1; // Detected 1011!\n                    next_state   = S1;   // Overlap: final '1' can be start of next '1011'\n                end else begin\n                    next_state   = S2;   // Got '1010', suffix '10' moves to S2\n                end\n            end\n            default: next_state = S0;\n        endcase\n    end\n\nendmodule\n"
+  }
+]

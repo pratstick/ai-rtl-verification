@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RTL Verification Workbench</title>
+<!-- Fully self-contained: no CDN, fonts or external assets. Works offline. -->
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --panel: #ffffff;
+    --panel-2: #f8f9fb;
+    --border: #dfe2e7;
+    --border-strong: #c9ced6;
+    --text: #1c2128;
+    --text-2: #4b5563;
+    --text-3: #7a828e;
+    --accent: #2858b8;
+    --accent-hover: #1f4a9e;
+    --accent-soft: #e8eefa;
+    --pass: #1d7a46;
+    --pass-soft: #e6f4ec;
+    --fail: #b4232a;
+    --fail-soft: #fbeaea;
+    --warn: #9a6400;
+    --warn-soft: #fdf3e1;
+    --code-bg: #fbfbfc;
+    --code-text: #24292f;
+    --code-gutter: #9aa1ab;
+    --tok-kw: #8a3ffc;
+    --tok-type: #0b6e99;
+    --tok-num: #b35900;
+    --tok-str: #1d7a46;
+    --tok-com: #8a929c;
+    --tok-sys: #2858b8;
+    --shadow: 0 1px 2px rgba(16,24,40,.05);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111317; --panel: #181b20; --panel-2: #1d2026; --border: #2a2f37; --border-strong: #39404a;
+      --text: #e4e7eb; --text-2: #b0b6bf; --text-3: #7f8792;
+      --accent: #5b8def; --accent-hover: #74a0f5; --accent-soft: #1d2a44;
+      --pass: #4cbb7f; --pass-soft: #15291f; --fail: #ef6a6a; --fail-soft: #2e1819; --warn: #e0a43a; --warn-soft: #2d2412;
+      --code-bg: #14161a; --code-text: #d7dbe0; --code-gutter: #59606b;
+      --tok-kw: #c49bff; --tok-type: #5fc4e8; --tok-num: #f0a35b; --tok-str: #7fd19b; --tok-com: #6c7480; --tok-sys: #82aaff;
+      --shadow: none; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #111317; --panel: #181b20; --panel-2: #1d2026; --border: #2a2f37; --border-strong: #39404a;
+    --text: #e4e7eb; --text-2: #b0b6bf; --text-3: #7f8792;
+    --accent: #5b8def; --accent-hover: #74a0f5; --accent-soft: #1d2a44;
+    --pass: #4cbb7f; --pass-soft: #15291f; --fail: #ef6a6a; --fail-soft: #2e1819; --warn: #e0a43a; --warn-soft: #2d2412;
+    --code-bg: #14161a; --code-text: #d7dbe0; --code-gutter: #59606b;
+    --tok-kw: #c49bff; --tok-type: #5fc4e8; --tok-num: #f0a35b; --tok-str: #7fd19b; --tok-com: #6c7480; --tok-sys: #82aaff;
+    --shadow: none; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 13px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  code, pre, .mono { font-family: var(--mono); }
+  [hidden] { display: none !important; }
+
+  /* ---------- Top bar ---------- */
+  .topbar { height: 48px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark { width: 22px; height: 22px; flex: none; }
+  .brand-name { font-weight: 600; font-size: 14px; white-space: nowrap; }
+  .brand-sub { color: var(--text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar .spacer { flex: 1; }
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--border-strong); background: var(--panel); border-radius: 6px; cursor: pointer; white-space: nowrap; font-size: 12.5px; }
+  .btn:hover { background: var(--panel-2); }
+  .btn:focus-visible, .seg input:focus-visible + span, .bench-item:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+  :root[data-theme="dark"] .btn.primary { background: #3466cc; border-color: #3466cc; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { background: #3466cc; border-color: #3466cc; } }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--text-2); }
+  .btn.ghost:hover { background: var(--panel-2); color: var(--text); }
+  .btn.sm { height: 26px; padding: 0 9px; font-size: 12px; }
+  .btn svg { width: 14px; height: 14px; flex: none; }
+  .model-chip { font-family: var(--mono); font-size: 11.5px; color: var(--text-2); padding-left: 8px; border-left: 1px solid var(--border); max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------- Layout ---------- */
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr) 340px; gap: 12px; padding: 12px; max-width: 1680px; margin: 0 auto; align-items: start; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); min-width: 0; }
+  .panel-head { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 38px; border-bottom: 1px solid var(--border); }
+  .panel-title { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+  .panel-head .spacer { flex: 1; }
+  .sticky { position: sticky; top: 60px; }
+  .center { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+  /* ---------- Benchmarks sidebar ---------- */
+  .bench-list { padding: 6px; max-height: calc(100vh - 120px); overflow: auto; }
+  .bench-group { font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--text-3); padding: 10px 8px 4px; font-weight: 600; }
+  .bench-item { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 6px 8px; border-radius: 5px; cursor: pointer; font-family: var(--mono); font-size: 12px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bench-item:hover { background: var(--panel-2); color: var(--text); }
+  .bench-item[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .side-note { padding: 10px 12px; border-top: 1px solid var(--border); color: var(--text-3); font-size: 11.5px; }
+
+  /* ---------- Editor ---------- */
+  .editor-wrap { display: grid; grid-template-columns: auto 1fr; height: 340px; min-height: 160px; resize: vertical; overflow: hidden; background: var(--code-bg); border-radius: 0 0 8px 8px; }
+  .gutter { margin: 0; padding: 10px 8px 10px 12px; text-align: right; color: var(--code-gutter); font: 12px/18px var(--mono); user-select: none; overflow: hidden; border-right: 1px solid var(--border); min-width: 44px; white-space: pre; }
+  #rtl-editor { margin: 0; border: 0; outline: none; resize: none; padding: 10px 12px; font: 12px/18px var(--mono); color: var(--code-text); background: transparent; white-space: pre; overflow: auto; tab-size: 4; height: 100%; }
+  .file-name { font-family: var(--mono); font-size: 12px; color: var(--text); }
+  .muted { color: var(--text-3); }
+  .small { font-size: 11.5px; }
+
+  /* ---------- Run bar ---------- */
+  .runbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg span { display: block; padding: 5px 11px; cursor: pointer; font-size: 12.5px; color: var(--text-2); border-right: 1px solid var(--border); white-space: nowrap; }
+  .seg label:last-child span { border-right: 0; }
+  .seg input:checked + span { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .seg input:disabled + span { opacity: .45; cursor: not-allowed; }
+  .field { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 12px; }
+  .field input[type=number] { width: 52px; height: 28px; border: 1px solid var(--border-strong); border-radius: 5px; padding: 0 6px; background: var(--panel); }
+  .runbar .spacer { flex: 1; }
+  .kbd { font-family: var(--mono); font-size: 10.5px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; color: var(--text-3); }
+  .mode-hint { width: 100%; font-size: 12px; color: var(--text-3); margin-top: -2px; }
+  .mode-hint.warn { color: var(--warn); }
+
+  /* ---------- Results ---------- */
+  .summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1px solid var(--border); }
+  .metric { padding: 10px 12px; border-right: 1px solid var(--border); min-width: 0; }
+  .metric:last-child { border-right: 0; }
+  .metric .k { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); font-weight: 600; }
+  .metric .v { font-size: 16px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v.pass { color: var(--pass); } .v.fail { color: var(--fail); } .v.warn { color: var(--warn); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--border); }
+  .tab { border: 0; background: transparent; padding: 9px 10px; cursor: pointer; color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: 12.5px; }
+  .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  .tab .count { font-family: var(--mono); font-size: 11px; color: var(--text-3); margin-left: 4px; }
+  .tab-body { padding: 12px; }
+  .empty { padding: 28px 12px; text-align: center; color: var(--text-3); }
+
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 4px; border: 1px solid transparent; white-space: nowrap; font-family: var(--mono); letter-spacing: .02em; }
+  .pill.pass { color: var(--pass); background: var(--pass-soft); }
+  .pill.fail { color: var(--fail); background: var(--fail-soft); }
+  .pill.warn { color: var(--warn); background: var(--warn-soft); }
+  .pill.idle { color: var(--text-2); background: var(--panel-2); border-color: var(--border); }
+  .pill.run { color: var(--accent); background: var(--accent-soft); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill.run .dot { animation: blink 1s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+
+  .iter { border: 1px solid var(--border); border-left: 3px solid var(--border-strong); border-radius: 6px; margin-bottom: 8px; background: var(--panel); }
+  .iter.pass { border-left-color: var(--pass); }
+  .iter.fail { border-left-color: var(--fail); }
+  .iter > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer; }
+  .iter > summary::-webkit-details-marker { display: none; }
+  .iter > summary .chev { width: 12px; height: 12px; color: var(--text-3); transition: transform .12s; flex: none; }
+  .iter[open] > summary .chev { transform: rotate(90deg); }
+  .iter .it-title { font-weight: 600; }
+  .iter .it-stage { font-family: var(--mono); font-size: 11.5px; color: var(--text-2); }
+  .iter .timing { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--text-3); white-space: nowrap; }
+  .iter .body { padding: 0 10px 10px; }
+  .cmd { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); padding: 6px 8px; background: var(--panel-2); border: 1px solid var(--border); border-bottom: 0; border-radius: 5px 5px 0 0; overflow-x: auto; white-space: pre; }
+  .out { margin: 0; font: 11.5px/1.55 var(--mono); padding: 8px; background: var(--code-bg); border: 1px solid var(--border); border-radius: 0 0 5px 5px; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; color: var(--code-text); }
+  .out .err { color: var(--fail); }
+  .out .ok { color: var(--pass); }
+  .diag { margin-top: 8px; padding: 7px 9px; border-radius: 5px; background: var(--warn-soft); color: var(--text); font-size: 12px; border: 1px solid transparent; }
+  .diag b { color: var(--warn); font-weight: 600; margin-right: 4px; }
+  .alert { padding: 10px 12px; border-radius: 6px; background: var(--fail-soft); color: var(--fail); border: 1px solid transparent; font-size: 12.5px; white-space: pre-wrap; word-break: break-word; }
+  .alert.warn { background: var(--warn-soft); color: var(--warn); }
+
+  .codeview { margin: 0; font: 12px/18px var(--mono); background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 0; max-height: 520px; overflow: auto; color: var(--code-text); counter-reset: ln; }
+  .codeview .ln { display: block; padding: 0 12px 0 0; white-space: pre; }
+  .codeview .ln::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 44px; padding-right: 12px; margin-right: 12px; text-align: right; color: var(--code-gutter); border-right: 1px solid var(--border); user-select: none; }
+  .t-kw { color: var(--tok-kw); } .t-ty { color: var(--tok-type); } .t-num { color: var(--tok-num); } .t-str { color: var(--tok-str); } .t-com { color: var(--tok-com); font-style: italic; } .t-sys { color: var(--tok-sys); } .t-dir { color: var(--tok-kw); }
+
+  table.grid { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.grid th { text-align: left; font-weight: 600; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  table.grid td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.grid tr:last-child td { border-bottom: 0; }
+  table.grid td.num { font-family: var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+  table.grid td.mono { font-family: var(--mono); }
+  table.grid td.num, table.grid td.nw { white-space: nowrap; }
+
+  /* ---------- Analysis ---------- */
+  .an-section { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .an-section:last-child { border-bottom: 0; }
+  .an-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 12px; }
+  .kv dt { color: var(--text-3); } .kv dd { margin: 0; font-family: var(--mono); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .score { display: flex; align-items: baseline; gap: 6px; }
+  .score .big { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bar { height: 4px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; margin-top: 6px; }
+  .bar > i { display: block; height: 100%; background: var(--accent); }
+  .ports td { padding: 3px 6px; }
+  .dir { font-family: var(--mono); font-size: 10.5px; color: var(--text-3); }
+  .target { padding: 8px 0; border-top: 1px solid var(--border); }
+  .target:first-of-type { border-top: 0; padding-top: 0; }
+  .target-head { display: flex; align-items: center; gap: 8px; }
+  .cat { font-family: var(--mono); font-size: 10.5px; font-weight: 600; color: var(--text-2); background: var(--panel-2); border: 1px solid var(--border); padding: 0 5px; border-radius: 3px; }
+  .target-name { font-weight: 600; font-size: 12px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .target-score { font-family: var(--mono); font-size: 11.5px; color: var(--text-2); }
+  .target p { margin: 3px 0 0; color: var(--text-2); font-size: 12px; }
+  .target ul { margin: 4px 0 0; padding-left: 16px; color: var(--text-3); font-size: 11.5px; }
+  .guidelines { margin: 0; padding-left: 16px; color: var(--text-2); font-size: 12px; }
+  .guidelines li { margin-bottom: 3px; }
+  .an-scroll { max-height: calc(100vh - 120px); overflow: auto; }
+
+  /* ---------- Status bar ---------- */
+  .statusbar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; padding: 5px 16px; background: var(--panel); border-top: 1px solid var(--border); font-size: 11.5px; color: var(--text-2); z-index: 10; }
+  .statusbar .item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .statusbar .sb-ok { color: var(--pass); } .statusbar .sb-bad { color: var(--fail); } .statusbar .sb-warn { color: var(--warn); }
+  .statusbar .spacer { flex: 1; }
+
+  /* ---------- Model dialog ---------- */
+  dialog { border: 1px solid var(--border); border-radius: 10px; padding: 0; width: min(880px, calc(100vw - 32px)); max-height: calc(100vh - 64px); background: var(--panel); color: var(--text); box-shadow: 0 12px 40px rgba(0,0,0,.18); }
+  dialog::backdrop { background: rgba(15, 18, 24, .45); }
+  .dlg { display: flex; flex-direction: column; max-height: calc(100vh - 64px); }
+  .dlg-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .dlg-head h2 { font-size: 15px; margin: 0; font-weight: 600; }
+  .dlg-head p { margin: 2px 0 0; color: var(--text-3); font-size: 12px; }
+  .dlg-body { overflow: auto; padding: 4px 0; }
+  .dlg-foot { padding: 10px 16px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 10px; color: var(--text-3); font-size: 12px; }
+  .dlg-foot .spacer { flex: 1; }
+  .progress { padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--panel-2); }
+  .progress .row { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; margin-bottom: 6px; }
+  .progress .bar { margin: 0; height: 6px; }
+  .model-row td { vertical-align: middle; }
+  .model-row.current { background: var(--accent-soft); }
+  .model-name { font-weight: 600; }
+  .model-repo { font-family: var(--mono); font-size: 11px; color: var(--text-3); }
+  .model-desc { color: var(--text-2); font-size: 11.5px; margin-top: 2px; max-width: 360px; }
+  .actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+  .toast { position: fixed; right: 16px; bottom: 44px; background: var(--text); color: var(--panel); padding: 8px 12px; border-radius: 6px; font-size: 12.5px; opacity: 0; transform: translateY(6px); transition: opacity .15s, transform .15s; pointer-events: none; z-index: 60; }
+  .toast.show { opacity: 1; transform: none; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1180px) {
+    .layout { grid-template-columns: 200px minmax(0, 1fr); }
+    .analysis-col { grid-column: 1 / -1; }
+    .analysis-col .sticky { position: static; }
+    .an-scroll { max-height: none; }
+  }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: minmax(0, 1fr); padding: 8px; }
+    .sticky { position: static; }
+    .bench-list { max-height: 180px; }
+    .brand-sub, .model-chip { display: none; }
+    .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .metric { border-bottom: 1px solid var(--border); }
+    .editor-wrap { height: 280px; }
+    .hide-sm { display: none; }
+  }
+</style>
+<script>
+  try { var t = JSON.parse(localStorage.getItem("rtlwb.theme")); if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<style>
+  .theme-toggle { gap: 6px; }
+  .theme-toggle svg { width: 15px; height: 15px; }
+  .theme-toggle .ico-sun { display: none; }
+  :root[data-theme="dark"] .theme-toggle .ico-sun { display: inline; }
+  :root[data-theme="dark"] .theme-toggle .ico-moon { display: none; }
+  @media (max-width: 600px) { #theme-label { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="4.5" y="4.5" width="15" height="15" rx="2" stroke="var(--accent)" stroke-width="1.6"/>
+      <path d="M9 2v2.5M15 2v2.5M9 19.5V22M15 19.5V22M2 9h2.5M2 15h2.5M19.5 9H22M19.5 15H22" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M8.5 12.2l2.3 2.3 4.7-4.9" stroke="var(--text)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="brand-name">RTL Verification Workbench</span>
+    <span class="brand-sub">Local LLM testbench generation with simulator feedback</span>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn sm theme-toggle" id="btn-theme" type="button" aria-pressed="false" title="Switch between light and dark mode">
+    <svg class="ico-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>
+    <svg class="ico-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.8A5.8 5.8 0 0 1 6.2 2.5a5.8 5.8 0 1 0 7.3 7.3z"/></svg>
+    <span id="theme-label">Dark mode</span>
+  </button>
+  <button class="btn" id="btn-open-models-modal" title="Choose and download local models">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="4" rx="1"/><rect x="2" y="9" width="12" height="4" rx="1"/><path d="M4.5 5h.01M4.5 11h.01" stroke-width="2" stroke-linecap="round"/></svg>
+    Models
+    <span class="model-chip" id="active-model-tag">Qwen2.5-Coder 1.5B Instruct</span>
+  </button>
+</header>
+
+<main class="layout">
+
+  <!-- Benchmarks -->
+  <aside class="panel sticky" aria-label="Benchmarks">
+    <div class="panel-head"><span class="panel-title">Designs</span><span class="spacer"></span>
+      <button class="btn ghost sm" id="btn-new" title="Start a blank custom module">New</button>
+    </div>
+    <nav class="bench-list" id="bench-list"><div class="empty small">Loading benchmarks…</div></nav>
+    <div class="side-note">Benchmarks are read from <code>data/rtl_benchmarks/</code>.</div>
+  </aside>
+
+  <!-- Center: editor, run controls, results -->
+  <section class="center">
+    <div class="panel">
+      <div class="panel-head">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--text-3)" stroke-width="1.4" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13"/></svg>
+        <span class="file-name" id="dut-filename">untitled.v</span>
+        <span class="muted small" id="dirty-flag" hidden>modified</span>
+        <span class="spacer"></span>
+        <span class="muted small hide-sm" id="editor-pos">Ln 1, Col 1</span>
+        <span class="muted small hide-sm">Verilog / SystemVerilog</span>
+      </div>
+      <div class="editor-wrap" id="editor-wrap">
+        <pre class="gutter" id="gutter" aria-hidden="true">1</pre>
+        <textarea id="rtl-editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="RTL source code"></textarea>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="runbar">
+        <div class="seg" role="radiogroup" aria-label="Generator">
+          <label title="Generate the testbench with the selected local model (requires PyTorch and downloaded weights)"><input type="radio" name="sim-mode" value="real"><span>Local LLM</span></label>
+          <label title="Rule-based template generator. No LLM is used. Useful as a baseline."><input type="radio" name="sim-mode" value="clean" checked><span>Template baseline</span></label>
+          <label title="Injects a deliberate error in the first attempt to demonstrate the repair loop"><input type="radio" name="sim-mode" value="demo"><span>Repair-loop demo</span></label>
+        </div>
+        <label class="field" title="Number of repair attempts after the first try">Max repairs <input type="number" id="max-retries" min="0" max="5" value="2"></label>
+        <span class="spacer"></span>
+        <span class="pill idle" id="status-pill"><span class="dot"></span><span id="status-text">Idle</span></span>
+        <button class="btn primary" id="btn-run">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg>
+          <span id="btn-run-label">Run verification</span>
+        </button>
+        <div class="mode-hint" id="mode-hint"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="results-panel">
+      <div class="summary">
+        <div class="metric"><div class="k">Result</div><div class="v" id="m-result">—</div></div>
+        <div class="metric"><div class="k">Iterations</div><div class="v" id="m-iters">—</div></div>
+        <div class="metric"><div class="k">Generation</div><div class="v" id="m-gen">—</div></div>
+        <div class="metric"><div class="k">Simulation</div><div class="v" id="m-sim">—</div></div>
+        <div class="metric"><div class="k">Wall time</div><div class="v" id="m-total">—</div></div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-tab="iterations">Iterations<span class="count" id="count-iter"></span></button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="testbench">Testbench</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="history">Session runs<span class="count" id="count-hist"></span></button>
+        <span style="flex:1"></span>
+        <div class="actions" style="align-items:center" id="tb-actions">
+          <button id="btn-copy-code" class="btn ghost sm" disabled>Copy</button>
+          <button id="btn-dl-code" class="btn ghost sm" disabled>Download .sv</button>
+        </div>
+      </div>
+      <div class="tab-body" data-panel="iterations" id="timeline-steps">
+        <div class="empty">No run yet. Pick a design, choose a generator and press <b>Run verification</b> <span class="kbd">Ctrl</span> <span class="kbd">Enter</span>.</div>
+      </div>
+      <div class="tab-body" data-panel="testbench" hidden>
+        <pre class="codeview" id="tb-output"><span class="ln muted">// The generated testbench appears here after a run.</span></pre>
+      </div>
+      <div class="tab-body" data-panel="history" hidden id="history-body">
+        <div class="empty">Runs from this browser session are listed here so you can compare generators on the same design.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Analysis -->
+  <aside class="analysis-col">
+    <div class="panel sticky">
+      <div class="panel-head"><span class="panel-title">Static analysis</span><span class="spacer"></span><span class="muted small" id="an-state"></span></div>
+      <div class="an-scroll" id="analysis-body"><div class="empty small">Analysis appears when a design is loaded.</div></div>
+    </div>
+  </aside>
+</main>
+
+<footer class="statusbar" id="statusbar">
+  <span class="item" id="sb-server">Connecting to local server…</span>
+  <span class="item" id="sb-sim"></span>
+  <span class="item" id="sb-torch"></span>
+  <span class="item" id="sb-gpu"></span>
+  <span class="spacer"></span>
+  <span class="item mono" id="sb-model"></span>
+</footer>
+
+<!-- Model manager -->
+<dialog id="models-modal" aria-labelledby="models-title">
+  <div class="dlg">
+    <div class="dlg-head">
+      <div style="flex:1">
+        <h2 id="models-title">Models</h2>
+        <p>Select the model used by <b>Local LLM</b> mode. Weights are stored under <code>models/</code> and loaded from disk; downloading is the only step that needs internet.</p>
+      </div>
+      <button class="btn ghost sm" id="btn-close-modal" aria-label="Close">Close</button>
+    </div>
+    <div class="progress" id="download-progress-bar-container" hidden>
+      <div class="row"><span id="dl-status-text">Preparing download…</span><span class="mono" id="dl-percent-text">0%</span></div>
+      <div class="bar"><i id="dl-progress-fill" style="width:0%"></i></div>
+    </div>
+    <div class="dlg-body">
+      <table class="grid" id="models-table">
+        <thead><tr><th>Model</th><th>Params</th><th>VRAM (4-bit)</th><th>Local status</th><th style="text-align:right">Actions</th></tr></thead>
+        <tbody id="models-catalog-container"><tr><td colspan="5" class="empty">Loading catalog…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="dlg-foot">
+      <span id="models-foot-note">A 4 GB GPU fits models up to about 2B parameters in 4-bit.</span>
+      <span class="spacer"></span>
+      <button class="btn sm" id="btn-close-modal-footer">Done</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- small helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("rtlwb." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("rtlwb." + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const fmtSec = (s) => (s == null || isNaN(s)) ? "—" : (s < 1 ? (s * 1000).toFixed(0) + " ms" : s.toFixed(s < 10 ? 2 : 1) + " s");
+
+  async function api(path, body) {
+    const opts = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+    let resp;
+    try { resp = await fetch(path, opts); }
+    catch (e) { throw new Error("Cannot reach the local server. Start it with start_ui.bat (or python scripts/run_ui.py) and reload this page."); }
+    let data = null;
+    try { data = await resp.json(); } catch (e) {}
+    if (!resp.ok) throw new Error((data && data.error) || ("HTTP " + resp.status + " from " + path));
+    return data;
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  // ---------- theme ----------
+  const savedTheme = store.get("theme", null);
+  const systemDark = () => matchMedia("(prefers-color-scheme: dark)").matches;
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    const dark = theme === "dark";
+    $("btn-theme").setAttribute("aria-pressed", String(dark));
+    // The label names the mode the button switches to.
+    $("theme-label").textContent = dark ? "Light mode" : "Dark mode";
+  }
+  applyTheme(savedTheme === "dark" || savedTheme === "light" ? savedTheme : (systemDark() ? "dark" : "light"));
+  $("btn-theme").addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    store.set("theme", next);
+  });
+
+  // ---------- state ----------
+  const state = {
+    status: null,
+    models: [],
+    model: store.get("model", { repo_id: "Qwen/Qwen2.5-Coder-1.5B-Instruct", name: "Qwen2.5-Coder 1.5B Instruct" }),
+    benchmarks: {},
+    current: null,          // benchmark key or null for custom
+    running: false,
+    lastRun: null,
+    history: store.get("history", []),
+  };
+
+  // ---------- editor ----------
+  const editor = $("rtl-editor"), gutter = $("gutter");
+  function updateGutter() {
+    const n = editor.value.split("\n").length;
+    if (gutter.dataset.n != n) {
+      let s = ""; for (let i = 1; i <= n; i++) s += i + "\n";
+      gutter.textContent = s; gutter.dataset.n = n;
+    }
+    gutter.scrollTop = editor.scrollTop;
+  }
+  function updateCursor() {
+    const pre = editor.value.slice(0, editor.selectionStart).split("\n");
+    $("editor-pos").textContent = "Ln " + pre.length + ", Col " + (pre[pre.length - 1].length + 1);
+  }
+  editor.addEventListener("scroll", () => { gutter.scrollTop = editor.scrollTop; });
+  editor.addEventListener("keyup", updateCursor);
+  editor.addEventListener("click", updateCursor);
+  editor.addEventListener("keydown", (e) => {
+    if (e.key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      const s = editor.selectionStart, en = editor.selectionEnd;
+      editor.setRangeText("    ", s, en, "end");
+      onEdit();
+    }
+  });
+  editor.addEventListener("input", onEdit);
+
+  let analyzeTimer = null;
+  function onEdit() {
+    updateGutter();
+    const b = state.current && state.benchmarks[state.current];
+    $("dirty-flag").hidden = !b || b.code === editor.value;
+    store.set("draft", { key: state.current, code: editor.value });
+    clearTimeout(analyzeTimer);
+    analyzeTimer = setTimeout(runAnalysis, 450);
+  }
+
+  function setEditor(code, fileName, key) {
+    editor.value = code; editor.scrollTop = 0;
+    state.current = key;
+    $("dut-filename").textContent = fileName;
+    $("dirty-flag").hidden = true;
+    updateGutter(); updateCursor();
+    document.querySelectorAll(".bench-item").forEach((el) => el.setAttribute("aria-current", el.dataset.key === key ? "true" : "false"));
+    store.set("draft", { key, code });
+    runAnalysis();
+  }
+
+  function moduleNameOf(code) {
+    const m = String(code).replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "").match(/\bmodule\s+([A-Za-z_][A-Za-z0-9_$]*)/);
+    return m ? m[1] : null;
+  }
+
+  // ---------- benchmarks ----------
+  async function loadBenchmarks() {
+    const list = $("bench-list");
+    try {
+      state.benchmarks = await api("/api/benchmarks");
+    } catch (e) {
+      list.innerHTML = '<div class="alert small">' + esc(e.message) + "</div>";
+      return;
+    }
+    const groups = {};
+    Object.entries(state.benchmarks).forEach(([k, b]) => { (groups[b.category] = groups[b.category] || []).push([k, b]); });
+    const order = ["fsm", "arithmetic", "counters", "storage", "protocols"];
+    const cats = Object.keys(groups).sort((a, b) => ((order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99)) || a.localeCompare(b));
+    list.innerHTML = cats.map((c) =>
+      '<div class="bench-group">' + esc(c) + "</div>" +
+      groups[c].map(([k, b]) => '<button class="bench-item" data-key="' + esc(k) + '" title="' + esc(b.name) + '">' + esc(b.name) + "</button>").join("")
+    ).join("") || '<div class="empty small">No .v / .sv files found.</div>';
+    list.querySelectorAll(".bench-item").forEach((el) => el.addEventListener("click", () => {
+      const b = state.benchmarks[el.dataset.key];
+      if (!b) return;
+      const cur = state.current && state.benchmarks[state.current];
+      if (state.current !== el.dataset.key && cur && cur.code !== editor.value && !confirm("Discard your edits to " + cur.name + "?")) return;
+      setEditor(b.code, b.name, el.dataset.key);
+    }));
+
+    const draft = store.get("draft", null);
+    if (draft && typeof draft.code === "string" && draft.code.trim()) {
+      const b = draft.key && state.benchmarks[draft.key];
+      setEditor(draft.code, b ? b.name : (moduleNameOf(draft.code) || "untitled") + ".v", b ? draft.key : null);
+      if (b && b.code !== draft.code) $("dirty-flag").hidden = false;
+    } else {
+      const first = list.querySelector(".bench-item");
+      if (first) first.click();
+    }
+  }
+
+  $("btn-new").addEventListener("click", () => {
+    setEditor("module my_design (\n    input  wire       clk,\n    input  wire       rst_n,\n    input  wire [7:0] in_data,\n    output reg  [7:0] out_data\n);\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n) out_data <= 8'd0;\n        else        out_data <= in_data;\n    end\nendmodule\n", "my_design.v", null);
+    editor.focus();
+  });
+
+  // ---------- static analysis (server-side RTLParser + RTLPrioritizer) ----------
+  let analysisSeq = 0;
+  async function runAnalysis() {
+    const code = editor.value;
+    const body = $("analysis-body");
+    if (!state.current) $("dut-filename").textContent = (moduleNameOf(code) || "untitled") + ".v";
+    if (!code.trim()) { body.innerHTML = '<div class="empty small">Editor is empty.</div>'; return; }
+    const seq = ++analysisSeq;
+    $("an-state").textContent = "analysing…";
+    let a;
+    try { a = await api("/api/analyze", { rtl_code: code }); }
+    catch (e) {
+      if (seq !== analysisSeq) return;
+      $("an-state").textContent = "";
+      body.innerHTML = '<div class="an-section"><div class="alert">' + esc(e.message) + "</div></div>";
+      return;
+    }
+    if (seq !== analysisSeq) return;
+    $("an-state").textContent = "";
+    const score = Number(a.criticality_score) || 0;
+    const widthOf = (w) => (!w || w === "1") ? "1" : "[" + w + "]";
+    const ports = (a.ports || []).map((p) =>
+      '<tr><td class="dir">' + esc(p.direction) + '</td><td class="mono">' + esc(p.name) + '</td><td class="mono muted" style="text-align:right">' + esc(widthOf(p.width)) + "</td></tr>").join("");
+    const targets = (a.targets || []).map((t) =>
+      '<div class="target"><div class="target-head"><span class="cat">' + esc(t.category) + '</span><span class="target-name" title="' + esc(t.name) + '">' + esc(t.name) + '</span><span class="target-score">' + esc(Number(t.score).toFixed(1)) + "</span></div>" +
+      "<p>" + esc(t.description) + "</p>" +
+      ((t.checks && t.checks.length) ? "<ul>" + t.checks.map((c) => "<li>" + esc(c) + "</li>").join("") + "</ul>" : "") + "</div>").join("");
+    const guides = (a.guidelines || []).map((g) => "<li>" + esc(g) + "</li>").join("");
+    body.innerHTML =
+      '<div class="an-section"><div class="an-label"><span>Module</span></div>' +
+        '<dl class="kv"><dt>Name</dt><dd>' + esc(a.module_name || "—") + "</dd>" +
+        "<dt>Clock</dt><dd>" + esc(a.has_clock ? (a.clk_signal || "yes") : "combinational") + "</dd>" +
+        "<dt>Reset</dt><dd>" + esc(a.rst_signal ? a.rst_signal + (a.rst_active_low ? " (active-low)" : " (active-high)") : "none") + "</dd>" +
+        "<dt>Ports</dt><dd>" + (a.ports || []).length + "</dd></dl></div>" +
+      '<div class="an-section"><div class="an-label"><span>Verification priority</span></div>' +
+        '<div class="score"><span class="big">' + score.toFixed(1) + '</span><span class="muted">/ 10</span></div>' +
+        '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, score * 10)) + '%"></i></div></div>' +
+      '<div class="an-section"><div class="an-label"><span>Targets</span><span>' + (a.targets || []).length + "</span></div>" + (targets || '<div class="muted small">No targets identified.</div>') + "</div>" +
+      '<div class="an-section"><div class="an-label"><span>Ports</span></div><table class="grid ports"><tbody>' + (ports || '<tr><td class="muted">No ports parsed.</td></tr>') + "</tbody></table></div>" +
+      (guides ? '<div class="an-section"><div class="an-label"><span>Guidelines</span></div><ul class="guidelines">' + guides + "</ul></div>" : "");
+  }
+
+  // ---------- environment status ----------
+  async function loadStatus() {
+    try {
+      const s = await api("/api/status");
+      state.status = s;
+      $("sb-server").innerHTML = '<span class="sb-ok">●</span> Local server';
+      $("sb-sim").innerHTML = s.simulator_available
+        ? '<span class="sb-ok">●</span> Icarus Verilog <span class="mono muted">' + esc(s.iverilog_path) + "</span>"
+        : '<span class="sb-bad">●</span> Icarus Verilog not found';
+      $("sb-torch").innerHTML = s.torch_available ? '<span class="sb-ok">●</span> PyTorch' : '<span class="sb-warn">●</span> PyTorch not installed';
+      $("sb-gpu").innerHTML = s.cuda_available ? '<span class="sb-ok">●</span> ' + esc(s.gpu_device_name) : '<span class="muted">●</span> CPU only';
+      $("sb-gpu").insertAdjacentHTML("beforeend", ' <span class="muted">· Python ' + esc(s.python_version) + "</span>");
+    } catch (e) {
+      $("sb-server").innerHTML = '<span class="sb-bad">●</span> Server not reachable';
+    }
+    updateModeHint();
+  }
+
+  // ---------- model manager ----------
+  const modal = $("models-modal");
+  function setModel(repoId, name) {
+    state.model = { repo_id: repoId, name: name };
+    store.set("model", state.model);
+    $("active-model-tag").textContent = name;
+    $("sb-model").textContent = repoId;
+    updateModeHint();
+  }
+  function currentModelInfo() { return state.models.find((m) => m.repo_id === state.model.repo_id) || null; }
+
+  async function loadModelCatalog() {
+    try { state.models = await api("/api/models"); }
+    catch (e) { $("models-catalog-container").innerHTML = '<tr><td colspan="5"><div class="alert">' + esc(e.message) + "</div></td></tr>"; return; }
+    renderCatalog();
+    updateModeHint();
+  }
+
+  function renderCatalog() {
+    const rows = state.models.map((m) => {
+      const isCur = m.repo_id === state.model.repo_id;
+      const ready = m.has_weights !== undefined ? m.has_weights : m.is_downloaded;
+      let st;
+      if (m.is_currently_downloading) st = '<span class="pill run"><span class="dot"></span>DOWNLOADING</span>';
+      else if (ready) st = '<span class="pill pass">READY</span> <span class="muted small mono">' + esc(m.local_size_mb) + " MB</span>";
+      else if (m.local_size_mb > 0) st = '<span class="pill warn">NO WEIGHTS</span> <span class="muted small mono">' + esc(m.local_size_mb) + " MB</span>";
+      else st = '<span class="pill idle">NOT DOWNLOADED</span>';
+      return '<tr class="model-row' + (isCur ? " current" : "") + '">' +
+        '<td><div class="model-name">' + esc(m.name) + (m.recommended ? ' <span class="cat" title="Fits a 4 GB GPU">4 GB</span>' : "") + "</div>" +
+          '<div class="model-repo">' + esc(m.repo_id) + '</div><div class="model-desc">' + esc(m.description) + "</div></td>" +
+        '<td class="mono nw">' + esc(m.parameters) + "</td>" +
+        '<td class="mono nw">' + esc(String(m.vram_gb).replace(/\s*\(4-bit\)/, "")) + "</td>" +
+        "<td>" + st + "</td>" +
+        '<td><div class="actions">' +
+          '<button class="btn sm" data-dl="' + esc(m.id) + '">' + (ready ? "Re-download" : "Download") + "</button>" +
+          '<button class="btn sm ' + (isCur ? "primary" : "") + '" data-use="' + esc(m.repo_id) + '" data-name="' + esc(m.name) + '"' + (isCur ? " disabled" : "") + ">" + (isCur ? "In use" : "Use") + "</button>" +
+        "</div></td></tr>";
+    }).join("");
+    const tb = $("models-catalog-container");
+    tb.innerHTML = rows || '<tr><td colspan="5" class="empty">Catalog is empty.</td></tr>';
+    tb.querySelectorAll("[data-dl]").forEach((b) => b.addEventListener("click", () => triggerModelDownload(b.dataset.dl)));
+    tb.querySelectorAll("[data-use]").forEach((b) => b.addEventListener("click", () => { setModel(b.dataset.use, b.dataset.name); renderCatalog(); toast("Using " + b.dataset.name); }));
+  }
+
+  let pollTimer = null;
+  async function triggerModelDownload(id) {
+    try {
+      const r = await api("/api/models/download", { model_id: id });
+      if (!r.started) toast("Another download is already running");
+    } catch (e) { toast(e.message); return; }
+    pollDownload();
+  }
+  async function pollDownload() {
+    clearTimeout(pollTimer);
+    let p;
+    try { p = await api("/api/models/download_status"); } catch (e) { return; }
+    const box = $("download-progress-bar-container");
+    const pct = Math.max(0, Math.min(100, Number(p.percent) || 0));
+    if (p.is_downloading) {
+      box.hidden = false;
+      $("dl-status-text").textContent = p.status_message || "Downloading…";
+      $("dl-percent-text").textContent = pct.toFixed(0) + "%";
+      $("dl-progress-fill").style.width = pct + "%";
+      if (modal.open) pollTimer = setTimeout(pollDownload, 1000);
+    } else if (p.error) {
+      box.hidden = false;
+      $("dl-status-text").textContent = "Download failed: " + p.error;
+      $("dl-percent-text").textContent = "";
+      $("dl-progress-fill").style.width = "0%";
+      loadModelCatalog();
+    } else if (pct >= 100) {
+      box.hidden = false;
+      $("dl-status-text").textContent = p.status_message || "Download complete";
+      $("dl-percent-text").textContent = "100%";
+      $("dl-progress-fill").style.width = "100%";
+      loadModelCatalog();
+    } else {
+      box.hidden = true;
+    }
+  }
+  function openModal() { if (!modal.open) modal.showModal(); loadModelCatalog(); pollDownload(); }
+  function closeModal() { clearTimeout(pollTimer); if (modal.open) modal.close(); }
+  $("btn-open-models-modal").addEventListener("click", openModal);
+  $("btn-close-modal").addEventListener("click", closeModal);
+  $("btn-close-modal-footer").addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  modal.addEventListener("close", () => clearTimeout(pollTimer));
+
+  // ---------- run controls ----------
+  const MODE_LABEL = { real: "Local LLM", clean: "Template baseline", demo: "Repair-loop demo" };
+  const savedMode = store.get("mode", "clean");
+  const modeInput = document.querySelector('input[name="sim-mode"][value="' + savedMode + '"]');
+  if (modeInput) modeInput.checked = true;
+  const getMode = () => (document.querySelector('input[name="sim-mode"]:checked') || {}).value || "clean";
+  document.querySelectorAll('input[name="sim-mode"]').forEach((r) => r.addEventListener("change", () => { store.set("mode", getMode()); updateModeHint(); }));
+  $("max-retries").value = store.get("retries", 2);
+  $("max-retries").addEventListener("change", () => store.set("retries", clampRetries()));
+  function clampRetries() { let v = parseInt($("max-retries").value, 10); if (isNaN(v)) v = 2; v = Math.max(0, Math.min(5, v)); $("max-retries").value = v; return v; }
+
+  function updateModeHint() {
+    const h = $("mode-hint"); const mode = getMode(); const s = state.status;
+    h.classList.remove("warn");
+    if (mode === "real") {
+      const info = currentModelInfo();
+      const ready = info ? (info.has_weights !== undefined ? info.has_weights : info.is_downloaded) : null;
+      if (s && !s.torch_available) { h.classList.add("warn"); h.textContent = "PyTorch is not installed in this environment, so Local LLM runs will fail. Install requirements.txt or use another mode."; }
+      else if (info && !ready) { h.classList.add("warn"); h.textContent = state.model.name + " has no weights in models/. Open Models and download it first."; }
+      else h.textContent = "Generates with " + state.model.name + " on " + (s && s.cuda_available ? s.gpu_device_name : "this machine") + ", then compiles and simulates with Icarus. The first run also loads the model, which takes longer.";
+    } else if (mode === "demo") {
+      h.textContent = "Uses the template generator, but deliberately breaks the first attempt so you can see the compiler error being fed back and repaired.";
+    } else {
+      h.textContent = "Rule-based testbench from the parsed ports. No LLM involved; use it as the baseline when comparing against Local LLM.";
+    }
+    if (s && !s.simulator_available) { h.classList.add("warn"); h.textContent = "Icarus Verilog was not found on PATH. Install it (scripts/setup_simulators.ps1) before running."; }
+  }
+  // Fetch catalog quietly so the hint knows whether weights exist.
+  loadModelCatalog();
+
+  function setStatus(kind, text) {
+    const p = $("status-pill"); p.className = "pill " + kind; $("status-text").textContent = text;
+  }
+
+  let tickTimer = null;
+  async function runVerification() {
+    if (state.running) return;
+    const code = editor.value;
+    if (!code.trim()) { toast("Editor is empty"); return; }
+    const mode = getMode();
+    const retries = clampRetries();
+    state.running = true;
+    $("btn-run").disabled = true;
+    const t0 = performance.now();
+    $("btn-run-label").textContent = "Running… 0.0 s";
+    tickTimer = setInterval(() => { $("btn-run-label").textContent = "Running… " + ((performance.now() - t0) / 1000).toFixed(1) + " s"; }, 100);
+    setStatus("run", mode === "real" ? "Generating" : "Simulating");
+    ["m-result", "m-iters", "m-gen", "m-sim", "m-total"].forEach((id) => { $(id).textContent = "…"; $(id).className = "v"; });
+    $("timeline-steps").innerHTML = '<div class="empty">' + (mode === "real" ? "Running local model inference. The first call loads weights into memory." : "Generating testbench and running Icarus Verilog…") + "</div>";
+    selectTab("iterations");
+
+    let data = null, err = null;
+    try {
+      data = await api("/api/verify", { rtl_code: code, demo_repair: mode === "demo", use_real_model: mode === "real", model_id: state.model.repo_id, max_retries: retries });
+    } catch (e) { err = e; }
+    clearInterval(tickTimer);
+    const wall = (performance.now() - t0) / 1000;
+    state.running = false;
+    $("btn-run").disabled = false;
+    $("btn-run-label").textContent = "Run verification";
+
+    if (err) {
+      setStatus("fail", "Error");
+      ["m-result", "m-iters", "m-gen", "m-sim"].forEach((id) => { $(id).textContent = "—"; });
+      $("m-result").textContent = "ERROR"; $("m-result").className = "v fail";
+      $("m-total").textContent = fmtSec(wall);
+      $("timeline-steps").innerHTML = '<div class="alert">' + esc(err.message) + "</div>";
+      renderTestbench("");
+      return;
+    }
+    renderResult(data, mode, wall);
+  }
+  $("btn-run").addEventListener("click", runVerification);
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runVerification(); }
+  });
+
+  function colorizeOutput(text) {
+    return esc(text).split("\n").map((l) => {
+      if (/\b(error|fatal|fail(ed)?|mismatch)\b/i.test(l)) return '<span class="err">' + l + "</span>";
+      if (/\b(PASS(ED)?)\b/.test(l)) return '<span class="ok">' + l + "</span>";
+      return l;
+    }).join("\n");
+  }
+
+  function renderResult(d, mode, wall) {
+    const hist = d.history || [];
+    const gen = hist.reduce((a, h) => a + (Number(h.gen_duration) || 0), 0);
+    const sim = hist.reduce((a, h) => a + (Number(h.sim_duration) || 0), 0);
+    const ok = !!d.success;
+    setStatus(ok ? "pass" : "fail", ok ? "Passed" : "Failed");
+    $("m-result").textContent = ok ? "PASS" : "FAIL"; $("m-result").className = "v " + (ok ? "pass" : "fail");
+    $("m-iters").textContent = (d.total_iterations || hist.length) + (ok && hist.length > 1 ? " (repaired)" : "");
+    $("m-gen").textContent = fmtSec(gen);
+    $("m-sim").textContent = fmtSec(sim);
+    $("m-total").textContent = fmtSec(wall);
+    $("count-iter").textContent = hist.length ? String(hist.length) : "";
+
+    const chev = '<svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>';
+    const cards = hist.map((h, i) => {
+      const pass = !!h.success;
+      const last = i === hist.length - 1;
+      const out = pass ? (h.stdout || "").trim() : [h.error_message, (h.stdout || "").trim()].filter(Boolean).join("\n\n");
+      const timing = "gen " + fmtSec(Number(h.gen_duration)) + " · sim " + fmtSec(Number(h.sim_duration));
+      return '<details class="iter ' + (pass ? "pass" : "fail") + '"' + ((!pass || last) ? " open" : "") + ">" +
+        "<summary>" + chev + '<span class="it-title">Iteration ' + esc(h.iteration) + '</span><span class="it-stage">' + esc(h.stage) + "</span>" +
+        '<span class="pill ' + (pass ? "pass" : "fail") + '">' + (pass ? "PASS" : "FAIL") + "</span>" +
+        '<span class="timing">' + timing + "</span></summary>" +
+        '<div class="body">' +
+          (h.command_run ? '<div class="cmd">$ ' + esc(h.command_run) + "</div>" : "") +
+          '<pre class="out"' + (h.command_run ? "" : ' style="border-radius:5px"') + ">" + (out ? colorizeOutput(out) : '<span class="muted">(no output)</span>') + "</pre>" +
+          ((!pass && h.diagnostic) ? '<div class="diag"><b>Fed back to generator:</b>' + esc(h.diagnostic) + "</div>" : "") +
+        "</div></details>";
+    }).join("");
+    let summaryNote = "";
+    if (!ok) summaryNote = '<div class="alert warn" style="margin-bottom:8px">Verification did not pass after ' + hist.length + " attempt" + (hist.length === 1 ? "" : "s") + ". Final stage: " + esc(d.final_stage || "unknown") + (d.final_code ? ". The last testbench is shown in the Testbench tab." : ".") + "</div>";
+    $("timeline-steps").innerHTML = summaryNote + (cards || '<div class="empty">The server returned no iterations.</div>');
+
+    renderTestbench(d.final_code || "");
+
+    const modName = d.module_name || moduleNameOf(editor.value) || "dut";
+    state.lastRun = { module: modName };
+    state.history.unshift({
+      t: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+      module: modName, mode: MODE_LABEL[mode], model: mode === "real" ? state.model.name : "—",
+      ok: ok, iters: hist.length, first: hist.length ? !!hist[0].success : false, gen: gen, sim: sim, wall: wall
+    });
+    state.history = state.history.slice(0, 50);
+    store.set("history", state.history);
+    renderHistory();
+  }
+
+  // ---------- testbench viewer with lightweight SV highlighting ----------
+  const KW = new Set(("module endmodule input output inout wire reg logic bit int integer real time genvar parameter localparam " +
+    "always always_ff always_comb always_latch initial begin end if else case casez casex endcase default for while repeat forever " +
+    "assign posedge negedge or and not function endfunction task endtask automatic return wait fork join join_any join_none " +
+    "property endproperty sequence endsequence assert assume cover disable iff typedef enum struct packed signed unsigned string " +
+    "class endclass virtual interface endinterface modport import package endpackage generate endgenerate").split(" "));
+  const TOK = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*")|(`[A-Za-z_]\w*)|(\$[A-Za-z_]\w*)|(\d*'[sS]?[bBoOdDhH][0-9a-fA-FxXzZ_?]+|\b\d[\d_]*(?:\.\d+)?(?:ns|ps|us|ms|s)?\b)|([A-Za-z_]\w*)/g;
+  function highlight(src) {
+    let out = "", last = 0, m;
+    TOK.lastIndex = 0;
+    while ((m = TOK.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      const t = esc(m[0]);
+      if (m[1]) out += '<span class="t-com">' + t + "</span>";
+      else if (m[2]) out += '<span class="t-str">' + t + "</span>";
+      else if (m[3]) out += '<span class="t-dir">' + t + "</span>";
+      else if (m[4]) out += '<span class="t-sys">' + t + "</span>";
+      else if (m[5]) out += '<span class="t-num">' + t + "</span>";
+      else out += KW.has(m[6]) ? '<span class="t-kw">' + t + "</span>" : t;
+      last = TOK.lastIndex;
+    }
+    out += esc(src.slice(last));
+    // Wrap each line (block comments may span lines, so close/reopen spans at line breaks).
+    const lines = []; const open = [];
+    out.split("\n").forEach((line) => {
+      let l = open.join("") + line;
+      const re = /<span class="[^"]+">|<\/span>/g; let mm;
+      while ((mm = re.exec(line))) { if (mm[0] === "</span>") open.pop(); else open.push(mm[0]); }
+      l += "</span>".repeat(open.length);
+      lines.push('<span class="ln">' + (l || " ") + "</span>");
+    });
+    return lines.join("");
+  }
+  let tbCode = "";
+  function renderTestbench(code) {
+    tbCode = code || "";
+    $("tb-output").innerHTML = tbCode ? highlight(tbCode) : '<span class="ln muted">// No testbench was produced.</span>';
+    $("btn-copy-code").disabled = !tbCode;
+    $("btn-dl-code").disabled = !tbCode;
+  }
+
+  $("btn-copy-code").addEventListener("click", async () => {
+    if (!tbCode) return;
+    try { await navigator.clipboard.writeText(tbCode); toast("Testbench copied"); }
+    catch (e) {
+      const ta = document.createElement("textarea"); ta.value = tbCode; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast("Testbench copied"); } catch (e2) { toast("Copy failed"); }
+      ta.remove();
+    }
+  });
+  $("btn-dl-code").addEventListener("click", () => {
+    if (!tbCode) return;
+    const name = "tb_" + ((state.lastRun && state.lastRun.module) || moduleNameOf(editor.value) || "dut") + ".sv";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([tbCode], { type: "text/plain" }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  // ---------- session history ----------
+  function renderHistory() {
+    const h = state.history;
+    $("count-hist").textContent = h.length ? String(h.length) : "";
+    if (!h.length) { $("history-body").innerHTML = '<div class="empty">Runs from this browser session are listed here so you can compare generators on the same design.</div>'; return; }
+    $("history-body").innerHTML =
+      '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Time</th><th>Module</th><th>Generator</th><th>Model</th><th>Result</th><th style="text-align:right">Iter.</th><th style="text-align:right">Pass@1</th><th style="text-align:right">Gen</th><th style="text-align:right">Sim</th><th style="text-align:right">Wall</th></tr></thead><tbody>' +
+      h.map((r) => "<tr><td class=\"mono muted nw\">" + esc(r.t) + '</td><td class="mono">' + esc(r.module) + "</td><td>" + esc(r.mode) + '</td><td class="muted">' + esc(r.model) + "</td>" +
+        '<td><span class="pill ' + (r.ok ? "pass" : "fail") + '">' + (r.ok ? "PASS" : "FAIL") + "</span></td>" +
+        '<td class="num">' + r.iters + '</td><td class="num">' + (r.first ? "yes" : "no") + '</td><td class="num">' + fmtSec(r.gen) + '</td><td class="num">' + fmtSec(r.sim) + '</td><td class="num">' + fmtSec(r.wall) + "</td></tr>").join("") +
+      '</tbody></table></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn sm" id="btn-clear-hist">Clear</button></div>';
+    $("btn-clear-hist").addEventListener("click", () => { state.history = []; store.set("history", []); renderHistory(); });
+  }
+
+  // ---------- tabs ----------
+  function selectTab(name) {
+    document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.tab === name ? "true" : "false"));
+    document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== name; });
+  }
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => selectTab(t.dataset.tab)));
+
+  // ---------- boot ----------
+  setModel(state.model.repo_id, state.model.name);
+  renderHistory();
+  updateGutter();
+  loadStatus();
+  loadBenchmarks();
+})();
+</script>
+</body>
+</html>

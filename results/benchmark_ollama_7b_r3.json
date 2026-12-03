@@ -1,0 +1,115 @@
+{
+  "backend": "ollama",
+  "model": "qwen2.5-coder:7b",
+  "simulator": "iverilog",
+  "max_retries": 3,
+  "metrics": {
+    "total_designs": 6,
+    "passed_designs": 0,
+    "pass_at_1": 0.0,
+    "pass_at_k": 0.0,
+    "syntax_validity_rate": 0.5,
+    "repair_success_rate": 0.0,
+    "avg_iterations_to_success": 0.0,
+    "total_time_seconds": 1875.2795836925507,
+    "avg_toggle_coverage": null
+  },
+  "designs": [
+    {
+      "module": "alu",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "COMPILE",
+      "seconds": 221.57,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "COMPILE",
+        "COMPILE",
+        "COMPILE",
+        "COMPILE"
+      ],
+      "last_error": "tb.sv:37: syntax error\ntb.sv:37: error: Malformed statement"
+    },
+    {
+      "module": "up_down_counter",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 255.33,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "RUNTIME",
+        "GENERATION",
+        "RUNTIME",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpqbb_12as\\tb.sv:42: Count up failed at 0\nTime: 45000  Scope: tb_up_down_counter\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpqbb_12as\\tb.sv:45: Count up failed at 1"
+    },
+    {
+      "module": "sequence_detector_1011",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 284.16,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "GENERATION",
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpkupzwh9t\\tb.sv:48: Test case 3 failed: seq_detected should be 1\nTime: 115000  Scope: tb_sequence_detector_1011\n[TEST PASSED]"
+    },
+    {
+      "module": "traffic_light_controller",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "RUNTIME",
+      "seconds": 238.68,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME"
+      ],
+      "last_error": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp1flo5tbc\\tb.sv:41: S_RED -> S_YELLOW: got 2\nTime: 85000  Scope: tb_traffic_light_controller\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp1flo5tbc\\tb.sv:45: S_RED -> S_GREEN: got 0"
+    },
+    {
+      "module": "uart_tx",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "GENERATION",
+      "seconds": 443.72,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "COMPILE",
+        "COMPILE",
+        "COMPILE",
+        "GENERATION"
+      ],
+      "last_error": "The generated code does not contain a testbench module named tb_<dut>. Return a complete standalone testbench."
+    },
+    {
+      "module": "sync_fifo",
+      "passed": false,
+      "iterations": 4,
+      "passed_first_try": false,
+      "final_stage": "GENERATION",
+      "seconds": 431.83,
+      "toggle_coverage_percent": null,
+      "stages": [
+        "RUNTIME",
+        "RUNTIME",
+        "RUNTIME",
+        "GENERATION"
+      ],
+      "last_error": "The generated code does not contain a testbench module named tb_<dut>. Return a complete standalone testbench."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baseline comparison</title>
+<style>
+:root{--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--bg:#ffffff;--head:#f6f8fa}
+@media (prefers-color-scheme:dark){:root{--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--bg:#0d1117;--head:#151b23}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:24px;margin:0 0 4px} h2{font-size:18px;margin:32px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+p,li{color:var(--fg)} .muted{color:var(--muted)}
+.wrap{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap} th{background:var(--head);font-weight:600}
+td:first-child{white-space:normal;min-width:200px}
+</style></head><body><main>
+<h1>Baseline comparison: local LLM pipeline vs. cloud chatbots</h1>
+<p class="muted">Every number is measured by scripts/run_comparison.py unless marked pending or n/a.</p>
+<h2>Results</h2><div class="wrap"><table>
+<tr><th>Contender</th><th>Designs run</th><th>Pass@1</th><th>Pass@k</th><th>SVR</th><th>Repair rate</th><th>Avg iterations</th><th>Bug detection</th><th>Median call latency</th></tr>
+<tr><td>ChatGPT (chatgpt.com, pasted manually)</td><td>0/6</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td></tr><tr><td>Claude (claude.ai, pasted manually)</td><td>0/6</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td></tr><tr><td>Gemini (gemini.google.com, pasted manually)</td><td>0/6</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td></tr><tr><td>Rule-based template generator (no LLM, reference)</td><td>6/6</td><td>0%</td><td>100%</td><td>0%</td><td>100%</td><td>2.00</td><td>18% (11/60)</td><td>n/a (no model)</td></tr><tr><td>Hand-written reference testbenches (upper bound)</td><td>6/6</td><td>100%</td><td>100%</td><td>100%</td><td>n/a</td><td>1.00</td><td>100% (60/60)</td><td>n/a (no model)</td></tr></table></div>
+<h2>Privacy, offline use and cost</h2><div class="wrap"><table>
+<tr><th>Contender</th><th>Works offline</th><th>RTL leaves your machine</th><th>Cost</th><th>Ran on</th></tr>
+<tr><td>ChatGPT (chatgpt.com, pasted manually)</td><td>No</td><td>Yes</td><td>Free tier / subscription</td><td>provider&#x27;s servers</td></tr><tr><td>Claude (claude.ai, pasted manually)</td><td>No</td><td>Yes</td><td>Free tier / subscription</td><td>provider&#x27;s servers</td></tr><tr><td>Gemini (gemini.google.com, pasted manually)</td><td>No</td><td>Yes</td><td>Free tier / subscription</td><td>provider&#x27;s servers</td></tr><tr><td>Rule-based template generator (no LLM, reference)</td><td>Yes</td><td>No</td><td>Free</td><td>x86_64</td></tr><tr><td>Hand-written reference testbenches (upper bound)</td><td>Yes</td><td>No</td><td>Engineer time</td><td>n/a (pre-written)</td></tr></table></div>
+<h2>Method</h2><p>Setup. Every contender receives the same RTL file, the same system prompt and
+generation prompt (src/generator/prompts.py), and the same simulator feedback.
+Generated code is extracted, compiled and simulated with Icarus Verilog
+(-g2012). On failure, the compiler or simulator message goes back to the model
+for repair, up to the same retry budget for all contenders. Cloud chatbots are
+therefore given the project&#x27;s own feedback loop; this measures model quality,
+not the loop.</p><p>Metrics.
+- Pass@1: share of designs whose first testbench compiled, ran and reported a pass.
+- Pass@k: share that passed within the retry budget.
+- Syntax validity (SVR): share whose first attempt compiled.
+- Repair rate: of designs that failed the first attempt, the share fixed by feedback.
+- Bug detection: mutation score. Each design has a fixed set of single-site bugs
+  (operator swaps, inverted conditions, stuck constants). Only bugs that a
+  random differential simulation proves change the outputs are kept. A
+  testbench &quot;catches&quot; a bug if it fails on the buggy design. Designs whose
+  testbench never passed count as catching nothing. This exposes testbenches
+  that print PASS without checking anything.
+- Latency: wall-clock time of each model call, measured on the machine that ran it.
+</p>
+<h2>Per-design detail</h2><div class="wrap"><table>
+<tr><th>Contender</th><th>Design</th><th>Status</th><th>Iterations</th><th>Bugs caught</th><th>Generation time</th></tr>
+<tr><td>ChatGPT (chatgpt.com, pasted manually)</td><td>alu</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>ChatGPT (chatgpt.com, pasted manually)</td><td>up_down_counter</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>ChatGPT (chatgpt.com, pasted manually)</td><td>sequence_detector_1011</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>ChatGPT (chatgpt.com, pasted manually)</td><td>traffic_light_controller</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>ChatGPT (chatgpt.com, pasted manually)</td><td>uart_tx</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>ChatGPT (chatgpt.com, pasted manually)</td><td>sync_fifo</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>Claude (claude.ai, pasted manually)</td><td>alu</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>Claude (claude.ai, pasted manually)</td><td>up_down_counter</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>Claude (claude.ai, pasted manually)</td><td>sequence_detector_1011</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>Claude (claude.ai, pasted manually)</td><td>traffic_light_controller</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>Claude (claude.ai, pasted manually)</td><td>uart_tx</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>Claude (claude.ai, pasted manually)</td><td>sync_fifo</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>Gemini (gemini.google.com, pasted manually)</td><td>alu</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>Gemini (gemini.google.com, pasted manually)</td><td>up_down_counter</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>Gemini (gemini.google.com, pasted manually)</td><td>sequence_detector_1011</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>Gemini (gemini.google.com, pasted manually)</td><td>traffic_light_controller</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>Gemini (gemini.google.com, pasted manually)</td><td>uart_tx</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>Gemini (gemini.google.com, pasted manually)</td><td>sync_fifo</td><td>pending</td><td>0</td><td>n/a</td><td>n/a</td></tr><tr><td>Rule-based template generator (no LLM, reference)</td><td>alu</td><td>passed</td><td>2</td><td>3/12</td><td>0.0 s</td></tr><tr><td>Rule-based template generator (no LLM, reference)</td><td>up_down_counter</td><td>passed</td><td>2</td><td>0/7</td><td>0.0 s</td></tr><tr><td>Rule-based template generator (no LLM, reference)</td><td>sequence_detector_1011</td><td>passed</td><td>2</td><td>0/6</td><td>0.0 s</td></tr><tr><td>Rule-based template generator (no LLM, reference)</td><td>traffic_light_controller</td><td>passed</td><td>2</td><td>1/11</td><td>0.0 s</td></tr><tr><td>Rule-based template generator (no LLM, reference)</td><td>uart_tx</td><td>passed</td><td>2</td><td>0/12</td><td>0.0 s</td></tr><tr><td>Rule-based template generator (no LLM, reference)</td><td>sync_fifo</td><td>passed</td><td>2</td><td>7/12</td><td>0.0 s</td></tr><tr><td>Hand-written reference testbenches (upper bound)</td><td>alu</td><td>passed</td><td>1</td><td>12/12</td><td>0.0 s</td></tr><tr><td>Hand-written reference testbenches (upper bound)</td><td>up_down_counter</td><td>passed</td><td>1</td><td>7/7</td><td>0.0 s</td></tr><tr><td>Hand-written reference testbenches (upper bound)</td><td>sequence_detector_1011</td><td>passed</td><td>1</td><td>6/6</td><td>0.0 s</td></tr><tr><td>Hand-written reference testbenches (upper bound)</td><td>traffic_light_controller</td><td>passed</td><td>1</td><td>11/11</td><td>0.0 s</td></tr><tr><td>Hand-written reference testbenches (upper bound)</td><td>uart_tx</td><td>passed</td><td>1</td><td>12/12</td><td>0.0 s</td></tr><tr><td>Hand-written reference testbenches (upper bound)</td><td>sync_fifo</td><td>passed</td><td>1</td><td>12/12</td><td>0.0 s</td></tr></table></div>
+</main></body></html>

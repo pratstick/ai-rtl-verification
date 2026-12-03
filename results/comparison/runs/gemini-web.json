@@ -1,0 +1,102 @@
+{
+  "contender": "gemini-web",
+  "label": "Gemini (gemini.google.com, pasted manually)",
+  "provider": "manual",
+  "model": "",
+  "deployment": {
+    "runs_offline": false,
+    "code_leaves_machine": true,
+    "cost": "Free tier / subscription"
+  },
+  "max_retries": 3,
+  "run_at": "2026-12-03T07:53:29+00:00",
+  "hardware": {
+    "note": "provider's servers"
+  },
+  "designs": [
+    {
+      "design": "alu",
+      "status": "pending",
+      "iterations": 0,
+      "first_attempt_stage": "GENERATION",
+      "final_stage": "GENERATION",
+      "final_error": "Waiting for manual response file: results/comparison/manual/gemini-web/alu/call_01_response.md",
+      "calls": [],
+      "gen_latency_total_s": null,
+      "wall_time_s": 0.001,
+      "mutation": null,
+      "mutants_total": 0,
+      "testbench_file": ""
+    },
+    {
+      "design": "up_down_counter",
+      "status": "pending",
+      "iterations": 0,
+      "first_attempt_stage": "GENERATION",
+      "final_stage": "GENERATION",
+      "final_error": "Waiting for manual response file: results/comparison/manual/gemini-web/up_down_counter/call_01_response.md",
+      "calls": [],
+      "gen_latency_total_s": null,
+      "wall_time_s": 0.0,
+      "mutation": null,
+      "mutants_total": 0,
+      "testbench_file": ""
+    },
+    {
+      "design": "sequence_detector_1011",
+      "status": "pending",
+      "iterations": 0,
+      "first_attempt_stage": "GENERATION",
+      "final_stage": "GENERATION",
+      "final_error": "Waiting for manual response file: results/comparison/manual/gemini-web/sequence_detector_1011/call_01_response.md",
+      "calls": [],
+      "gen_latency_total_s": null,
+      "wall_time_s": 0.0,
+      "mutation": null,
+      "mutants_total": 0,
+      "testbench_file": ""
+    },
+    {
+      "design": "traffic_light_controller",
+      "status": "pending",
+      "iterations": 0,
+      "first_attempt_stage": "GENERATION",
+      "final_stage": "GENERATION",
+      "final_error": "Waiting for manual response file: results/comparison/manual/gemini-web/traffic_light_controller/call_01_response.md",
+      "calls": [],
+      "gen_latency_total_s": null,
+      "wall_time_s": 0.001,
+      "mutation": null,
+      "mutants_total": 0,
+      "testbench_file": ""
+    },
+    {
+      "design": "uart_tx",
+      "status": "pending",
+      "iterations": 0,
+      "first_attempt_stage": "GENERATION",
+      "final_stage": "GENERATION",
+      "final_error": "Waiting for manual response file: results/comparison/manual/gemini-web/uart_tx/call_01_response.md",
+      "calls": [],
+      "gen_latency_total_s": null,
+      "wall_time_s": 0.001,
+      "mutation": null,
+      "mutants_total": 0,
+      "testbench_file": ""
+    },
+    {
+      "design": "sync_fifo",
+      "status": "pending",
+      "iterations": 0,
+      "first_attempt_stage": "GENERATION",
+      "final_stage": "GENERATION",
+      "final_error": "Waiting for manual response file: results/comparison/manual/gemini-web/sync_fifo/call_01_response.md",
+      "calls": [],
+      "gen_latency_total_s": null,
+      "wall_time_s": 0.001,
+      "mutation": null,
+      "mutants_total": 0,
+      "testbench_file": ""
+    }
+  ]
+}
