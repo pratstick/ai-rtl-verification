@@ -130,7 +130,7 @@
   .mode-hint.warn { color: var(--warn); }
 
   /* ---------- Results ---------- */
-  .summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1px solid var(--border); }
+  .summary { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-bottom: 1px solid var(--border); }
   .metric { padding: 10px 12px; border-right: 1px solid var(--border); min-width: 0; }
   .metric:last-child { border-right: 0; }
   .metric .k { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); font-weight: 600; }
@@ -172,6 +172,7 @@
   .diag b { color: var(--warn); font-weight: 600; margin-right: 4px; }
   .alert { padding: 10px 12px; border-radius: 6px; background: var(--fail-soft); color: var(--fail); border: 1px solid transparent; font-size: 12.5px; white-space: pre-wrap; word-break: break-word; }
   .alert.warn { background: var(--warn-soft); color: var(--warn); }
+  .alert.info { background: var(--accent-soft); color: var(--text); border-color: var(--border); }
 
   .codeview { margin: 0; font: 12px/18px var(--mono); background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 0; max-height: 520px; overflow: auto; color: var(--code-text); counter-reset: ln; }
   .codeview .ln { display: block; padding: 0 12px 0 0; white-space: pre; }
@@ -325,11 +326,12 @@
     <div class="panel">
       <div class="runbar">
         <div class="seg" role="radiogroup" aria-label="Generator">
-          <label title="Generate the testbench with the selected local model (requires PyTorch and downloaded weights)"><input type="radio" name="sim-mode" value="real"><span>Local LLM</span></label>
+          <label title="Generate the testbench with a local model (Ollama, or downloaded weights with PyTorch)"><input type="radio" name="sim-mode" value="real"><span>Local LLM</span></label>
           <label title="Rule-based template generator. No LLM is used. Useful as a baseline."><input type="radio" name="sim-mode" value="clean" checked><span>Template baseline</span></label>
           <label title="Injects a deliberate error in the first attempt to demonstrate the repair loop"><input type="radio" name="sim-mode" value="demo"><span>Repair-loop demo</span></label>
         </div>
         <label class="field" title="Number of repair attempts after the first try">Max repairs <input type="number" id="max-retries" min="0" max="5" value="2"></label>
+        <label class="field" id="cache-field" title="Local LLM only: replay the best saved real run of this exact design instantly. Replays are labelled as cached."><input type="checkbox" id="prefer-cache"> Replay saved run</label>
         <span class="spacer"></span>
         <span class="pill idle" id="status-pill"><span class="dot"></span><span id="status-text">Idle</span></span>
         <button class="btn primary" id="btn-run">
@@ -346,6 +348,7 @@
         <div class="metric"><div class="k">Iterations</div><div class="v" id="m-iters">—</div></div>
         <div class="metric"><div class="k">Generation</div><div class="v" id="m-gen">—</div></div>
         <div class="metric"><div class="k">Simulation</div><div class="v" id="m-sim">—</div></div>
+        <div class="metric" title="Toggle coverage of the DUT, measured from a VCD dump: share of bits driven both 0 to 1 and 1 to 0"><div class="k">Toggle cov.</div><div class="v" id="m-cov">—</div></div>
         <div class="metric"><div class="k">Wall time</div><div class="v" id="m-total">—</div></div>
       </div>
       <div class="tabs" role="tablist">
@@ -622,7 +625,11 @@
       $("sb-sim").innerHTML = s.simulator_available
         ? '<span class="sb-ok">●</span> Icarus Verilog <span class="mono muted">' + esc(s.iverilog_path) + "</span>"
         : '<span class="sb-bad">●</span> Icarus Verilog not found';
-      $("sb-torch").innerHTML = s.torch_available ? '<span class="sb-ok">●</span> PyTorch' : '<span class="sb-warn">●</span> PyTorch not installed';
+      $("sb-torch").innerHTML = s.ollama_ready
+        ? '<span class="sb-ok">●</span> Ollama <span class="mono muted">' + esc(s.ollama_model) + "</span>"
+        : (s.torch_available ? '<span class="sb-ok">●</span> PyTorch <span class="muted">· Ollama starting…</span>' : '<span class="sb-warn">●</span> No local LLM runtime');
+      // Ollama is warmed up in the background at server start; poll until it is ready.
+      if (!s.ollama_ready && (state.statusPolls = (state.statusPolls || 0) + 1) < 30) setTimeout(loadStatus, 5000);
       $("sb-gpu").innerHTML = s.cuda_available ? '<span class="sb-ok">●</span> ' + esc(s.gpu_device_name) : '<span class="muted">●</span> CPU only';
       $("sb-gpu").insertAdjacentHTML("beforeend", ' <span class="muted">· Python ' + esc(s.python_version) + "</span>");
     } catch (e) {
@@ -726,6 +733,8 @@
   if (modeInput) modeInput.checked = true;
   const getMode = () => (document.querySelector('input[name="sim-mode"]:checked') || {}).value || "clean";
   document.querySelectorAll('input[name="sim-mode"]').forEach((r) => r.addEventListener("change", () => { store.set("mode", getMode()); updateModeHint(); }));
+  $("prefer-cache").checked = store.get("preferCache", false);
+  $("prefer-cache").addEventListener("change", () => { store.set("preferCache", $("prefer-cache").checked); updateModeHint(); });
   $("max-retries").value = store.get("retries", 2);
   $("max-retries").addEventListener("change", () => store.set("retries", clampRetries()));
   function clampRetries() { let v = parseInt($("max-retries").value, 10); if (isNaN(v)) v = 2; v = Math.max(0, Math.min(5, v)); $("max-retries").value = v; return v; }
@@ -736,7 +745,8 @@
     if (mode === "real") {
       const info = currentModelInfo();
       const ready = info ? (info.has_weights !== undefined ? info.has_weights : info.is_downloaded) : null;
-      if (s && !s.torch_available) { h.classList.add("warn"); h.textContent = "PyTorch is not installed in this environment, so Local LLM runs will fail. Install requirements.txt or use another mode."; }
+      if (s && s.ollama_ready) h.textContent = "Generates with " + s.ollama_model + " through Ollama on " + (s.cuda_available ? s.gpu_device_name : "this machine") + " (about 80 tokens/s), then compiles and simulates with Icarus and repairs from the errors." + ($("prefer-cache").checked ? " Replay saved run is on: a design with a saved run is shown instantly and labelled as a replay." : "");
+      else if (s && !s.torch_available) { h.classList.add("warn"); h.textContent = "PyTorch is not installed in this environment, so Local LLM runs will fail. Install requirements.txt or use another mode."; }
       else if (info && !ready) { h.classList.add("warn"); h.textContent = state.model.name + " has no weights in models/. Open Models and download it first."; }
       else h.textContent = "Generates with " + state.model.name + " on " + (s && s.cuda_available ? s.gpu_device_name : "this machine") + ", then compiles and simulates with Icarus. The first run also loads the model, which takes longer.";
     } else if (mode === "demo") {
@@ -766,13 +776,13 @@
     $("btn-run-label").textContent = "Running… 0.0 s";
     tickTimer = setInterval(() => { $("btn-run-label").textContent = "Running… " + ((performance.now() - t0) / 1000).toFixed(1) + " s"; }, 100);
     setStatus("run", mode === "real" ? "Generating" : "Simulating");
-    ["m-result", "m-iters", "m-gen", "m-sim", "m-total"].forEach((id) => { $(id).textContent = "…"; $(id).className = "v"; });
+    ["m-result", "m-iters", "m-gen", "m-sim", "m-cov", "m-total"].forEach((id) => { $(id).textContent = "…"; $(id).className = "v"; });
     $("timeline-steps").innerHTML = '<div class="empty">' + (mode === "real" ? "Running local model inference. The first call loads weights into memory." : "Generating testbench and running Icarus Verilog…") + "</div>";
     selectTab("iterations");
 
     let data = null, err = null;
     try {
-      data = await api("/api/verify", { rtl_code: code, demo_repair: mode === "demo", use_real_model: mode === "real", model_id: state.model.repo_id, max_retries: retries });
+      data = await api("/api/verify", { rtl_code: code, demo_repair: mode === "demo", use_real_model: mode === "real", model_id: state.model.repo_id, max_retries: retries, prefer_cache: mode === "real" && $("prefer-cache").checked });
     } catch (e) { err = e; }
     clearInterval(tickTimer);
     const wall = (performance.now() - t0) / 1000;
@@ -782,7 +792,7 @@
 
     if (err) {
       setStatus("fail", "Error");
-      ["m-result", "m-iters", "m-gen", "m-sim"].forEach((id) => { $(id).textContent = "—"; });
+      ["m-result", "m-iters", "m-gen", "m-sim", "m-cov"].forEach((id) => { $(id).textContent = "—"; });
       $("m-result").textContent = "ERROR"; $("m-result").className = "v fail";
       $("m-total").textContent = fmtSec(wall);
       $("timeline-steps").innerHTML = '<div class="alert">' + esc(err.message) + "</div>";
@@ -814,6 +824,8 @@
     $("m-iters").textContent = (d.total_iterations || hist.length) + (ok && hist.length > 1 ? " (repaired)" : "");
     $("m-gen").textContent = fmtSec(gen);
     $("m-sim").textContent = fmtSec(sim);
+    const cov = d.coverage && d.coverage.toggle_coverage_percent;
+    $("m-cov").textContent = (cov === undefined || cov === null) ? "—" : cov.toFixed(1) + " %";
     $("m-total").textContent = fmtSec(wall);
     $("count-iter").textContent = hist.length ? String(hist.length) : "";
 
@@ -834,7 +846,9 @@
         "</div></details>";
     }).join("");
     let summaryNote = "";
-    if (!ok) summaryNote = '<div class="alert warn" style="margin-bottom:8px">Verification did not pass after ' + hist.length + " attempt" + (hist.length === 1 ? "" : "s") + ". Final stage: " + esc(d.final_stage || "unknown") + (d.final_code ? ". The last testbench is shown in the Testbench tab." : ".") + "</div>";
+    if (d.cached) summaryNote += '<div class="alert info" style="margin-bottom:8px"><b>Replayed saved run.</b> This is the recorded result of a real ' + esc(d.cached_model || "local model") + " run from " + esc(d.cached_at || "earlier") + ", shown instantly. Untick Replay saved run to generate live.</div>";
+    else if (d.model && mode === "real") summaryNote += '<div class="alert info" style="margin-bottom:8px">Live run with ' + esc(d.model) + (d.backend === "ollama" ? " via Ollama" : "") + ".</div>";
+    if (!ok) summaryNote += '<div class="alert warn" style="margin-bottom:8px">Verification did not pass after ' + hist.length + " attempt" + (hist.length === 1 ? "" : "s") + ". Final stage: " + esc(d.final_stage || "unknown") + (d.final_code ? ". The last testbench is shown in the Testbench tab." : ".") + "</div>";
     $("timeline-steps").innerHTML = summaryNote + (cards || '<div class="empty">The server returned no iterations.</div>');
 
     renderTestbench(d.final_code || "");
@@ -843,7 +857,7 @@
     state.lastRun = { module: modName };
     state.history.unshift({
       t: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-      module: modName, mode: MODE_LABEL[mode], model: mode === "real" ? state.model.name : "—",
+      module: modName, mode: MODE_LABEL[mode] + (d.cached ? " (replay)" : ""), model: mode === "real" ? (d.cached_model || d.model || state.model.name) : "—",
       ok: ok, iters: hist.length, first: hist.length ? !!hist[0].success : false, gen: gen, sim: sim, wall: wall
     });
     state.history = state.history.slice(0, 50);

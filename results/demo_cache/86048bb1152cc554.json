@@ -1,0 +1,92 @@
+{
+ "module_name": "sync_fifo",
+ "success": true,
+ "total_iterations": 4,
+ "final_stage": "PASSED",
+ "total_duration": 64.85,
+ "is_real_neural_run": true,
+ "backend": "ollama",
+ "model": "qwen2.5-coder:1.5b",
+ "coverage": {
+  "toggle_coverage_percent": 17.1,
+  "toggled_bits": 6,
+  "total_bits": 35,
+  "untoggled_signals": [
+   "wr_data",
+   "full",
+   "fifo_count",
+   "rd_data",
+   "rd_ptr",
+   "wr_ptr"
+  ]
+ },
+ "history": [
+  {
+   "iteration": 1,
+   "stage": "GENERATION",
+   "success": false,
+   "error_message": "The reply was truncated (cut off mid-statement or before the code block closed). Write fewer, shorter test cases: at most 30 lines of statements.",
+   "diagnostic": "The generated testbench was truncated before completing. Write a concise, complete testbench under 70 lines: declare all DUT ports, avoid repetitive toggle loops, check outputs, and close with 'endmodule'.",
+   "duration": 19.315,
+   "gen_duration": 19.315,
+   "sim_duration": 0.0,
+   "stdout": "",
+   "command_run": "[Pre-Simulation Validation]",
+   "coverage": null
+  },
+  {
+   "iteration": 2,
+   "stage": "GENERATION",
+   "success": false,
+   "error_message": "The reply was truncated (cut off mid-statement or before the code block closed). Write fewer, shorter test cases: at most 30 lines of statements.",
+   "diagnostic": "The generated testbench was truncated before completing. Write a concise, complete testbench under 70 lines: declare all DUT ports, avoid repetitive toggle loops, check outputs, and close with 'endmodule'.",
+   "duration": 18.878,
+   "gen_duration": 18.878,
+   "sim_duration": 0.0,
+   "stdout": "",
+   "command_run": "[Pre-Simulation Validation]",
+   "coverage": null
+  },
+  {
+   "iteration": 3,
+   "stage": "GENERATION",
+   "success": false,
+   "error_message": "The reply was truncated (cut off mid-statement or before the code block closed). Write fewer, shorter test cases: at most 30 lines of statements.",
+   "diagnostic": "The generated testbench was truncated before completing. Write a concise, complete testbench under 70 lines: declare all DUT ports, avoid repetitive toggle loops, check outputs, and close with 'endmodule'.",
+   "duration": 18.463,
+   "gen_duration": 18.463,
+   "sim_duration": 0.0,
+   "stdout": "",
+   "command_run": "[Pre-Simulation Validation]",
+   "coverage": null
+  },
+  {
+   "iteration": 4,
+   "stage": "PASSED",
+   "success": true,
+   "error_message": "",
+   "diagnostic": null,
+   "duration": 8.188,
+   "gen_duration": 7.967,
+   "sim_duration": 0.221,
+   "stdout": "VCD info: dumpfile cov.vcd opened for output.\n[TEST PASSED]\nC:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpnh7axzbz\\tb.sv:64: $finish called at 85000 (1ps)\n",
+   "command_run": "C:\\msys64\\ucrt64\\bin\\vvp.EXE C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpnh7axzbz\\sim.vvp",
+   "coverage": {
+    "toggle_coverage_percent": 17.1,
+    "toggled_bits": 6,
+    "total_bits": 35,
+    "untoggled_signals": [
+     "wr_data",
+     "full",
+     "fifo_count",
+     "rd_data",
+     "rd_ptr",
+     "wr_ptr"
+    ]
+   }
+  }
+ ],
+ "final_code": "`timescale 1ns/1ps\nmodule tb_sync_fifo;\n    localparam DATA_WIDTH = 8;\n    localparam FIFO_DEPTH = 16;\n    // Constants copied from the DUT so checks can use their names\n    localparam ADDR_WIDTH = $clog2(FIFO_DEPTH);\n    reg  clk;\n    reg  rst_n;\n    reg  wr_en;\n    reg  [DATA_WIDTH-1:0] wr_data;\n    reg  rd_en;\n    wire [DATA_WIDTH-1:0] rd_data;\n    wire full;\n    wire empty;\n    wire [$clog2(FIFO_DEPTH):0] fifo_count;\n\n    sync_fifo #(.DATA_WIDTH(DATA_WIDTH), .FIFO_DEPTH(FIFO_DEPTH)) dut (\n        .clk(clk),\n        .rst_n(rst_n),\n        .wr_en(wr_en),\n        .wr_data(wr_data),\n        .rd_en(rd_en),\n        .rd_data(rd_data),\n        .full(full),\n        .empty(empty),\n        .fifo_count(fifo_count)\n    );\n\n    always #5 clk = ~clk;\n\n    initial begin\n        clk = 1'b0;\n        rst_n = 1'b0;  // assert reset\n        wr_en = 0;\n        wr_data = 0;\n        rd_en = 0;\n        repeat (3) @(posedge clk);\n        rst_n = 1'b1;  // release reset\n        @(posedge clk);\n        // Initialize DUT inputs and outputs\n        rst_n = 1'b0;  // assert reset\n        wr_en = 0;\n        wr_data = 0;\n        rd_en = 0;\n        repeat (3) @(posedge clk);\n        rst_n = 1'b1;  // release reset\n\n        // Write data to the FIFO\n        wr_en = 1;\n        wr_data = 'h55;  // 8'h55\n        @(posedge clk);\n        wr_en = 0;\n\n        // Read data from the FIFO\n        rd_en = 1;\n        @(posedge clk);\n        rd_en = 0;\n\n        // Check the output\n        if (rd_data !== 'h55) begin\n        $error(\"Read data mismatch: expected 'h55, got 0x%h\", rd_data);\n        end\n        $display(\"[TEST PASSED]\");\n        $finish;\n    end\nendmodule",
+ "cached_model": "qwen2.5-coder:1.5b",
+ "cached_at": "2026-12-03 22:27"
+}

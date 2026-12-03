@@ -153,7 +153,7 @@ Or:
 | --simulator iverilog\|verilator | Simulator for compile/run (Verilator 5 needs --binary support). |
 | --coverage-target PCT | Extra coverage-closure iteration when toggle coverage is below PCT. |
 | --max-new-tokens N | Generation limit (default 1024; generation stops early at `endmodule`). |
-| --ollama-url URL | Ollama server (default http://localhost:11434). |
+| --ollama-url URL | Ollama server (default http://127.0.0.1:11434). |
 | --output-tb PATH | Output path for final testbench. |
 
 ## Fine-tuning

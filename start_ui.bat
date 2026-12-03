@@ -65,6 +65,8 @@ start "" cmd /c "timeout /t 2 /nobreak >nul & start http://127.0.0.1:8000"
 
 REM 4. Start the Web Server
 echo [*] Starting Web UI server on http://127.0.0.1:8000 ...
+echo [*] The local model (Ollama, qwen2.5-coder:1.5b) is loaded on the GPU in the background.
+echo [*] Demo steps: DEMO.md
 echo [*] Press Ctrl+C in this console window to stop the server.
 echo.
 

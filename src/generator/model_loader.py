@@ -241,7 +241,7 @@ class OllamaBackend(BaseLLMBackend):
     def __init__(
         self,
         model_name: str = "qwen2.5-coder:1.5b",
-        base_url: str = "http://localhost:11434",
+        base_url: str = "http://127.0.0.1:11434",
         max_new_tokens: int = 1024,
         temperature: float = 0.0,
         top_p: float = 0.95,
@@ -640,7 +640,7 @@ def get_model_backend(backend_type: str = "mock", **kwargs) -> BaseLLMBackend:
         model_name = kwargs.get("model_name") or kwargs.get("model_id") or "qwen2.5-coder:1.5b"
         return OllamaBackend(
             model_name=model_name,
-            base_url=kwargs.get("base_url") or "http://localhost:11434",
+            base_url=kwargs.get("base_url") or "http://127.0.0.1:11434",
             max_new_tokens=kwargs.get("max_new_tokens") or 1024,
             temperature=kwargs.get("temperature", 0.0),
             repetition_penalty=kwargs.get("repetition_penalty") or 1.05,

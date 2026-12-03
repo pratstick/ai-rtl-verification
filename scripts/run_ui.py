@@ -74,6 +74,11 @@ class RTLVerificationHandler(http.server.SimpleHTTPRequestHandler):
             })
             return
 
+        elif parsed.path == "/api/demo_cache":
+            from src import demo_cache
+            self._send_json(200, demo_cache.summary())
+            return
+
         elif parsed.path == "/api/models":
             from src.generator.model_downloader import DownloadManager
             dm = DownloadManager()
@@ -161,12 +166,23 @@ class RTLVerificationHandler(http.server.SimpleHTTPRequestHandler):
             if backend_name not in ("mock", "hf", "ollama"):
                 backend_name = "mock"
             model_id = str(data.get("model_id") or "Qwen/Qwen2.5-Coder-1.5B-Instruct")
-            if backend_name == "hf" and not data.get("backend") and not _hf_weights_present(model_id):
-                # "Local LLM" in the dashboard: use Ollama when the HF weights
-                # are not on disk but an Ollama copy of the model is ready.
+            if backend_name == "hf" and not data.get("backend"):
+                # "Local LLM" in the dashboard: prefer Ollama when it has the
+                # model (about 10x faster than Transformers fp16 on a GTX 1650);
+                # fall back to the default Ollama Qwen model for unmapped ids.
                 from src.generator.model_loader import OllamaBackend
                 if OllamaBackend(model_name=model_id).is_available():
                     backend_name = "ollama"
+                elif not _hf_weights_present(model_id) and OllamaBackend().is_available():
+                    backend_name, model_id = "ollama", "qwen2.5-coder:1.5b"
+            prefer_cache = bool(data.get("prefer_cache", False))
+            if backend_name != "mock" and prefer_cache:
+                from src import demo_cache
+                hit = demo_cache.load(rtl_code)
+                if hit:
+                    hit["cached"] = True
+                    self._send_json(200, hit)
+                    return
 
             try:
                 max_retries = max(0, min(5, int(data.get("max_retries", 2))))
@@ -206,34 +222,11 @@ class RTLVerificationHandler(http.server.SimpleHTTPRequestHandler):
                                     max_retries=max_retries, coverage_target=coverage_target)
                 outcome = loop.run(rtl_code)
 
-                history_data = []
-                for h in outcome.history:
-                    history_data.append({
-                        "iteration": h.iteration,
-                        "stage": h.stage,
-                        "success": h.success,
-                        "error_message": h.error_message,
-                        "diagnostic": h.diagnostic.actionable_advice if h.diagnostic else None,
-                        "duration": round(h.duration, 3),
-                        "gen_duration": round(getattr(h, "gen_duration", 0.0), 3),
-                        "sim_duration": round(getattr(h, "sim_duration", 0.0), 3),
-                        "stdout": h.stdout,
-                        "command_run": h.command_run,
-                        "coverage": h.coverage,
-                    })
-
-                res = {
-                    "module_name": outcome.module_name,
-                    "success": outcome.success,
-                    "total_iterations": outcome.total_iterations,
-                    "final_stage": outcome.final_stage,
-                    "total_duration": round(outcome.total_duration, 2),
-                    "is_real_neural_run": use_real_model,
-                    "backend": backend_name,
-                    "coverage": outcome.coverage,
-                    "history": history_data,
-                    "final_code": outcome.final_code
-                }
+                from src.demo_cache import outcome_to_dict
+                res = outcome_to_dict(outcome, backend_name, model_id)
+                if backend_name != "mock":
+                    from src import demo_cache
+                    res["cache_updated"] = demo_cache.save(rtl_code, res, model_id)
                 self._send_json(200, res)
             except Exception as exc:
                 self._send_json(500, {"error": f"Verification execution error: {exc}"})
@@ -250,8 +243,50 @@ class RTLVerificationHandler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(out)
 
 
+def warm_up_ollama(model: str = "qwen2.5-coder:1.5b") -> None:
+    """Start Ollama if needed and load the model into GPU memory, so the first
+    dashboard run doesn't pay the model-load time."""
+    import json as _json
+    import shutil
+    import subprocess
+    import time as _time
+    import urllib.request
+    from src.generator.model_loader import OllamaBackend
+
+    backend = OllamaBackend(model_name=model)
+    try:
+        urllib.request.urlopen(backend.base_url + "/api/tags", timeout=2)
+    except Exception:
+        exe = shutil.which("ollama")
+        if not exe:
+            print("[warm-up] Ollama not installed; Local LLM will use Transformers.")
+            return
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        subprocess.Popen([exe, "serve"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags)
+        _time.sleep(3)
+    if not backend.is_available():
+        print(f"[warm-up] Ollama model {model} not pulled. Run: ollama pull {model}")
+        return
+    try:
+        req = urllib.request.Request(
+            backend.base_url + "/api/generate",
+            data=_json.dumps({"model": model, "prompt": "", "keep_alive": "60m"}).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        t0 = _time.time()
+        urllib.request.urlopen(req, timeout=120).read()
+        print(f"[warm-up] {model} loaded in {_time.time() - t0:.1f}s and kept in memory for 60 min.")
+    except Exception as exc:
+        print(f"[warm-up] could not preload {model}: {exc}")
+
+
 def main():
     os.chdir(str(PROJECT_ROOT))
+    import threading
+    threading.Thread(target=warm_up_ollama, daemon=True).start()
+    # Import torch in the background so the first /api/status call is instant.
+    threading.Thread(target=lambda: __import__("importlib").util.find_spec("torch") and __import__("torch"),
+                     daemon=True).start()
     handler = RTLVerificationHandler
     HOST = "127.0.0.1"
     # Allow address reuse

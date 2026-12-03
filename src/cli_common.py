@@ -17,7 +17,7 @@ def add_backend_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-new-tokens", type=int, default=1024)
     parser.add_argument("--temperature", type=float, default=0.0,
                         help="0 = greedy first attempt (reproducible); repairs always sample at >= 0.3")
-    parser.add_argument("--ollama-url", default="http://localhost:11434")
+    parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     parser.add_argument("--simulator", default="iverilog", choices=["iverilog", "verilator"])
     parser.add_argument("--max-retries", type=int, default=3, help="Repair iterations after the first attempt")
     parser.add_argument("--coverage-target", type=float, default=0.0,

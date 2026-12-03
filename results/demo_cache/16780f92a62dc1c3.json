@@ -1,0 +1,68 @@
+{
+ "module_name": "up_down_counter",
+ "success": false,
+ "total_iterations": 4,
+ "final_stage": "RUNTIME",
+ "total_duration": 49.17,
+ "is_real_neural_run": true,
+ "backend": "ollama",
+ "model": "qwen2.5-coder:1.5b",
+ "coverage": null,
+ "history": [
+  {
+   "iteration": 1,
+   "stage": "RUNTIME",
+   "success": false,
+   "error_message": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpd0bwty3v\\tb.sv:44: enable: got 0\nTime: 55000  Scope: tb_up_down_counter\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpd0bwty3v\\tb.sv:49: load: got 0",
+   "diagnostic": "Review the simulator error message and ensure syntax conforms to SystemVerilog-2012 standards.",
+   "duration": 9.47,
+   "gen_duration": 9.263,
+   "sim_duration": 0.208,
+   "stdout": "VCD info: dumpfile cov.vcd opened for output.\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpd0bwty3v\\tb.sv:44: enable: got 0\n       Time: 55000  Scope: tb_up_down_counter\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpd0bwty3v\\tb.sv:49: load: got 0\n       Time: 65000  Scope: tb_up_down_counter\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpd0bwty3v\\tb.sv:54: load: got 0\n       Time: 75000  Scope: tb_up_down_counter\n[TEST PASSED]\nC:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpd0bwty3v\\tb.sv:58: $finish called at 75000 (1ps)\n",
+   "command_run": "C:\\msys64\\ucrt64\\bin\\vvp.EXE C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpd0bwty3v\\sim.vvp",
+   "coverage": null
+  },
+  {
+   "iteration": 2,
+   "stage": "RUNTIME",
+   "success": false,
+   "error_message": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp4y4nxz4i\\tb.sv:44: enable: got 0\nTime: 55000  Scope: tb_up_down_counter\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp4y4nxz4i\\tb.sv:49: load: got 0",
+   "diagnostic": "Review the simulator error message and ensure syntax conforms to SystemVerilog-2012 standards.",
+   "duration": 13.261,
+   "gen_duration": 13.086,
+   "sim_duration": 0.175,
+   "stdout": "VCD info: dumpfile cov.vcd opened for output.\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp4y4nxz4i\\tb.sv:44: enable: got 0\n       Time: 55000  Scope: tb_up_down_counter\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp4y4nxz4i\\tb.sv:49: load: got 0\n       Time: 65000  Scope: tb_up_down_counter\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp4y4nxz4i\\tb.sv:54: load: got 0\n       Time: 75000  Scope: tb_up_down_counter\n[TEST PASSED]\nC:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp4y4nxz4i\\tb.sv:58: $finish called at 75000 (1ps)\n",
+   "command_run": "C:\\msys64\\ucrt64\\bin\\vvp.EXE C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp4y4nxz4i\\sim.vvp",
+   "coverage": null
+  },
+  {
+   "iteration": 3,
+   "stage": "RUNTIME",
+   "success": false,
+   "error_message": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp3_6mu4rh\\tb.sv:44: enable: got 0\nTime: 55000  Scope: tb_up_down_counter\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp3_6mu4rh\\tb.sv:49: load: got 0",
+   "diagnostic": "Review the simulator error message and ensure syntax conforms to SystemVerilog-2012 standards.",
+   "duration": 13.202,
+   "gen_duration": 13.02,
+   "sim_duration": 0.182,
+   "stdout": "VCD info: dumpfile cov.vcd opened for output.\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp3_6mu4rh\\tb.sv:44: enable: got 0\n       Time: 55000  Scope: tb_up_down_counter\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp3_6mu4rh\\tb.sv:49: load: got 0\n       Time: 65000  Scope: tb_up_down_counter\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp3_6mu4rh\\tb.sv:54: load: got 0\n       Time: 75000  Scope: tb_up_down_counter\n[TEST PASSED]\nC:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp3_6mu4rh\\tb.sv:58: $finish called at 75000 (1ps)\n",
+   "command_run": "C:\\msys64\\ucrt64\\bin\\vvp.EXE C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmp3_6mu4rh\\sim.vvp",
+   "coverage": null
+  },
+  {
+   "iteration": 4,
+   "stage": "RUNTIME",
+   "success": false,
+   "error_message": "ERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpjj616q5l\\tb.sv:44: enable: got 0\nTime: 55000  Scope: tb_up_down_counter\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpjj616q5l\\tb.sv:49: load: got 0",
+   "diagnostic": "Review the simulator error message and ensure syntax conforms to SystemVerilog-2012 standards.",
+   "duration": 13.234,
+   "gen_duration": 13.059,
+   "sim_duration": 0.175,
+   "stdout": "VCD info: dumpfile cov.vcd opened for output.\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpjj616q5l\\tb.sv:44: enable: got 0\n       Time: 55000  Scope: tb_up_down_counter\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpjj616q5l\\tb.sv:49: load: got 0\n       Time: 65000  Scope: tb_up_down_counter\nERROR: C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpjj616q5l\\tb.sv:54: load: got 0\n       Time: 75000  Scope: tb_up_down_counter\n[TEST PASSED]\nC:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpjj616q5l\\tb.sv:58: $finish called at 75000 (1ps)\n",
+   "command_run": "C:\\msys64\\ucrt64\\bin\\vvp.EXE C:\\Users\\Pratyush\\AppData\\Local\\Temp\\tmpjj616q5l\\sim.vvp",
+   "coverage": null
+  }
+ ],
+ "final_code": "`timescale 1ns/1ps\nmodule tb_up_down_counter;\n    localparam WIDTH = 8;\n    reg  clk;\n    reg  rst_n;\n    reg  enable;\n    reg  up_down;\n    reg  load;\n    reg  [WIDTH-1:0] load_data;\n    wire [WIDTH-1:0] count;\n    wire terminal_count;\n\n    up_down_counter #(.WIDTH(WIDTH)) dut (\n        .clk(clk),\n        .rst_n(rst_n),\n        .enable(enable),\n        .up_down(up_down),\n        .load(load),\n        .load_data(load_data),\n        .count(count),\n        .terminal_count(terminal_count)\n    );\n\n    always #5 clk = ~clk;\n\n    initial begin\n        clk = 1'b0;\n        rst_n = 1'b0;  // assert reset\n        enable = 0;\n        up_down = 0;\n        load = 0;\n        load_data = 0;\n        repeat (3) @(posedge clk);\n        rst_n = 1'b1;  // release reset\n        @(posedge clk);\n        // Reset Signal (rst_n): Verify deterministic state initialization under ACTIVE-LOW (assert 0) reset.\n        rst_n = 1'b0;  // assert reset\n        @(posedge clk);\n        if (count !== {WIDTH{1'b0}}) $error(\"rst_n: got %0d\", count);  // Check output and state register values immediately following rst_n assert\n\n        // Control Handshakes (enable): Verify protocol compliance and signal handshaking.\n        enable = 1'b1;\n        @(posedge clk);\n        if (count !== {WIDTH{1'b1}}) $error(\"enable: got %0d\", count);  // Assert handshake response within maximum expected latency cycles\n\n        // Counter Register (count): Verify monotonic up_down-counting, roll-over, and bounds preservation.\n        load = 1'b1;\n        @(posedge clk);\n        if (count !== {WIDTH{1'b1}}) $error(\"load: got %0d\", count);  // Assert count increments/decrements by exactly 1 on active clock when enabled\n\n        // Boundary Conditions (terminal_count): Verify extreme operational corner cases (full, empty, overflow, carry).\n        load = 1'b1;\n        @(posedge clk);\n        if (count !== {WIDTH{1'b1}}) $error(\"load: got %0d\", count);  // Assert count increments/decrements by exactly 1 on active clock when enabled\n\n        // Repeat the above test cases for other targets as needed.\n        $display(\"[TEST PASSED]\");\n        $finish;\n    end\nendmodule",
+ "cached_model": "qwen2.5-coder:1.5b",
+ "cached_at": "2026-12-03 22:16"
+}
